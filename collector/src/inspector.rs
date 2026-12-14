@@ -34,10 +34,8 @@ struct Frame {
     /// The exact calldata, or initcode for a create.
     input: Bytes,
     is_ecrecover: bool,
-    /// Whether this frame called ecrecover itself.
-    calls_ecrecover: bool,
-    /// topic0 of each event this frame emitted itself, in order; `None` for LOG0, written as `-`.
-    topic0s: Vec<Option<B256>>,
+    /// Events this frame emitted itself, in order, each with its `log_seq`.
+    logs: Vec<(u32, Log)>,
     /// Whether a call to ecrecover happened in this frame or below it.
     has_ecrecover: bool,
 }
@@ -49,6 +47,8 @@ pub struct Collector {
     tx_origin: Address,
     tx_to: Address,
     frame_seq: u32,
+    /// Logs emitted so far in the transaction, by any frame, reverted or not.
+    log_seq: u32,
     stack: Vec<Frame>,
     batch: Batch,
 }
@@ -61,6 +61,7 @@ impl Default for Collector {
             tx_origin: Address::ZERO,
             tx_to: Address::ZERO,
             frame_seq: 0,
+            log_seq: 0,
             stack: Vec::new(),
             batch: Batch::default(),
         }
@@ -83,6 +84,7 @@ impl Collector {
             self.tx_origin = evm.tx_env().origin;
             self.tx_to = message.call_target;
             self.frame_seq = 0;
+            self.log_seq = 0;
             self.stack.clear();
         } else {
             self.frame_seq += 1;
@@ -113,8 +115,7 @@ impl Collector {
             input,
             is_ecrecover: message.call_target == ECRECOVER,
             has_ecrecover: false,
-            calls_ecrecover: false,
-            topic0s: Vec::new(),
+            logs: Vec::new(),
         });
     }
 
@@ -168,17 +169,9 @@ impl Collector {
                 hex(&result.output),
             );
         } else if frame.has_ecrecover {
-            // Events only for frames that call ecrecover themselves, such as `Approval` from `permit`.
-            let topic0s = if frame.calls_ecrecover {
-                let t: Vec<String> =
-                    frame.topic0s.iter().map(|t| t.map_or_else(|| "-".into(), hex)).collect();
-                t.join(",")
-            } else {
-                String::new()
-            };
             let _ = writeln!(
                 self.batch.frames,
-                "{block}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{:?}\t{}\t{}\t{gas_left}\t{:?}\t{}\t{}",
+                "{block}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{:?}\t{}\t{}\t{gas_left}\t{:?}\t{}",
                 self.tx_index,
                 frame.seq,
                 frame.parent_seq.map(|seq| seq.to_string()).unwrap_or_default(),
@@ -192,17 +185,26 @@ impl Collector {
                 frame.gas_limit,
                 result.stop,
                 hex(&frame.input),
-                topic0s,
             );
+            for (log_seq, log) in &frame.logs {
+                let topics: Vec<String> = log.topics().iter().map(hex).collect();
+                let _ = writeln!(
+                    self.batch.logs,
+                    "{block}\t{}\t{}\t{log_seq}\t{}\t{}",
+                    self.tx_index,
+                    frame.seq,
+                    topics.join(","),
+                    hex(&log.data.data),
+                );
+            }
         }
 
         if frame.is_ecrecover || frame.has_ecrecover {
             if let Some(parent) = self.stack.last_mut() {
                 parent.has_ecrecover = true;
-                parent.calls_ecrecover |= frame.is_ecrecover;
             }
         }
-        if self.batch.calls.len() + self.batch.frames.len() > FLUSH_BYTES {
+        if self.batch.calls.len() + self.batch.frames.len() + self.batch.logs.len() > FLUSH_BYTES {
             sink::send(std::mem::take(&mut self.batch));
         }
     }
@@ -217,10 +219,11 @@ impl Inspector<T> for Collector {
 
     fn log(&mut self, log: &Log, _host: &mut evm2::Evm<'_, T>) {
         // The frame on top of the stack is the one running LOG. Events of reverted frames are
-        // kept too; the frame's `stop` says whether they made it into the receipt.
+        // kept too; they made it into the receipt only if no frame on the path to the top reverted.
         if let Some(frame) = self.stack.last_mut() {
-            frame.topic0s.push(log.topics().first().copied());
+            frame.logs.push((self.log_seq, log.clone()));
         }
+        self.log_seq += 1;
     }
 
     fn call(

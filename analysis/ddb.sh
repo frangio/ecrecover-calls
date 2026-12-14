@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Opens DuckDB with `calls` and `frames` views over the finished ranges (those with a DONE file).
+# Opens DuckDB with `calls`, `frames` and `logs` views over the finished ranges (those with a DONE file).
 # Refuses ranges whose DONE files name different collector commits, or none.
 # Usage: ddb.sh [out-root]   (default /data/out/recent). Needs DuckDB at /data/bin/duckdb.
 set -euo pipefail
@@ -19,5 +19,11 @@ CREATE VIEW calls AS SELECT * FROM read_csv([$(files calls)],
 CREATE VIEW frames AS SELECT * FROM read_csv([$(files frames)],
   delim='\t', header=true, types={'value': 'VARCHAR'});
 SQL
+# Runs from before 9281595 have no logs table.
+if [ -n "$(files logs)" ]; then cat >> "$INIT" <<SQL
+CREATE VIEW logs AS SELECT * FROM read_csv([$(files logs)],
+  delim='\t', header=true, types={'topics': 'VARCHAR', 'data': 'VARCHAR'});
+SQL
+fi
 echo "Finished ranges: $(ls "$ROOT"/*/DONE 2>/dev/null | wc -l), collector commit $commits"
 exec /data/bin/duckdb -init "$INIT"

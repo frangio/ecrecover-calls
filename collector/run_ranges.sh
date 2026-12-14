@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Runs ecrecover-collector over [FROM, TO] in fixed-size ranges, one output directory per range.
 # A range gets a DONE file only when reth reports re-executing exactly that range without invalid
-# blocks, and both output files exist. Ranges with DONE are skipped, so rerunning resumes. DONE
+# blocks, and all three output files exist. Ranges with DONE are skipped, so rerunning resumes. DONE
 # records the collector commit, the binary's sha256, and reth's success line.
 # Usage: run_ranges.sh <binary> <datadir> <out-root> <from> <to> <range-size> [extra re-execute args...]
 set -euo pipefail
@@ -28,7 +28,7 @@ for ((start = FROM; start <= TO; start += SIZE)); do
   log=$(sed 's/\x1b\[[0-9;]*m//g' "$dir/run.log")
   commit=$(grep -oP '^ecrecover-collector commit=\K\S+' <<< "$log" || true)
   if [ $code -ne 0 ] || [ -z "$commit" ] || ! grep -qF "$want" <<< "$log" \
-    || [ "$(ls "$dir"/calls-*.tsv.zst "$dir"/frames-*.tsv.zst | wc -l)" -ne 2 ]; then
+    || [ "$(ls "$dir"/calls-*.tsv.zst "$dir"/frames-*.tsv.zst "$dir"/logs-*.tsv.zst | wc -l)" -ne 3 ]; then
     echo "$(date -u +%FT%TZ) range $start-$end FAILED exit=$code; see $dir/run.log" >&2
     exit 1
   fi

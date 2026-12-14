@@ -8,7 +8,7 @@ The write-ups are Amp artifacts: the [breakage summary](https://ampcode.com/arti
 
 `collector/` builds a copy of the stock reth v2.12.1 CLI whose EVM carries an inspector, and runs its `reth re-execute` command over a reth archive snapshot. `re-execute` executes historical blocks again from the stored state and checks the results against the chain. The inspector only observes: it records each ecrecover call and the frames above it, and does not change execution.
 
-Output goes to two zstd-compressed TSV files per run, `calls-*.tsv.zst` and `frames-*.tsv.zst`, with a header row. Byte strings and addresses are 0x-prefixed lowercase hex.
+Output goes to three zstd-compressed TSV files per run, `calls-*.tsv.zst`, `frames-*.tsv.zst` and `logs-*.tsv.zst`, with a header row. Byte strings and addresses are 0x-prefixed lowercase hex.
 
 `calls` has one row per call to `0x01`:
 
@@ -29,7 +29,9 @@ Output goes to two zstd-compressed TSV files per run, `calls-*.tsv.zst` and `fra
 | output | The exact output; a recovered signer is its last 20 bytes |
 | signer_warm | 1 if the recovered signer was already warm (EIP-2929), 0 if not; empty when nothing was recovered and before Berlin |
 
-`frames` has one row for each call frame with an ecrecover call anywhere beneath it, and no rows for other frames. Its columns are block_number, tx_index, frame_seq, parent_seq (empty for the top-level frame), depth, caller (`msg.sender` as the frame's code sees it), address (the context the frame ran in), code_address (where its code came from, resolved as in `calls`), code_hash (the hash of the code the frame ran), call_kind, value, gas_limit, gas_left, stop, input (the exact calldata, or initcode for a create), and topic0s. topic0s holds the topic0 of each event the frame emitted itself, comma-separated, with `-` for LOG0; it is filled only for frames that call ecrecover directly. It includes events of frames that reverted, and a frame's events are in the receipt only if neither it nor any ancestor reverted.
+`frames` has one row for each call frame with an ecrecover call anywhere beneath it, and no rows for other frames. Its columns are block_number, tx_index, frame_seq, parent_seq (empty for the top-level frame), depth, caller (`msg.sender` as the frame's code sees it), address (the context the frame ran in), code_address (where its code came from, resolved as in `calls`), code_hash (the hash of the code the frame ran), call_kind, value, gas_limit, gas_left, stop, and input (the exact calldata, or initcode for a create).
+
+`logs` has one row for each event emitted by a frame in `frames`, by that frame's own code: block_number, tx_index, frame_seq (the frame that emitted it), log_seq (its order among all events emitted in the transaction, by any frame, counting reverted ones), topics (comma-separated, empty for LOG0) and data. Events of subcalls belong to the subcall's frame, and under DELEGATECALL to the implementation's frame. Events of frames that reverted are included; an event is in the receipt only if neither its frame nor any ancestor reverted.
 
 A call row's parent frame is `frames.(block_number, tx_index, frame_seq) = calls.(block_number, tx_index, parent_seq)`.
 
