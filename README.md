@@ -78,3 +78,17 @@ We used an AWS i4i.4xlarge (16 vCPU, 128 GB RAM, 3.4 TB instance-store NVMe) wit
    ```sh
    analysis/ddb.sh /data/out/<name>
    ```
+
+## Exploring the data
+
+`analysis/verifiers.sql` groups the calls of a run by verifier, the code address of the frame that called `0x01`, and writes `verifiers.json` and `totals.json`. `analysis/web/` is a static page over those two files: a ranked, sortable table with each verifier's calls, transactions, signers, gas forwarded, selectors of the calling frame and transaction targets.
+
+```sh
+# on the collection machine
+mkdir -p /data/out/analysis/verifiers-recent
+VERIFIERS_OUT=/data/out/analysis/verifiers-recent analysis/ddb.sh /data/out/recent < analysis/verifiers.sql
+# where the page is served
+cd analysis/web && npm install
+./fetch_data.sh ubuntu@<host> /data/out/analysis/verifiers-recent
+python3 -m http.server 8000
+```

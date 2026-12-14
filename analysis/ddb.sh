@@ -10,7 +10,7 @@ if [ "$(wc -l <<< "$commits")" -ne 1 ] || [[ -z $commits || $commits == none* ]]
   echo "finished ranges must all name one collector commit; found:" >&2; echo "$commits" >&2; exit 1
 fi
 INIT=$(mktemp --suffix=.sql)
-files() { for d in "$ROOT"/*/; do [ -f "$d/DONE" ] && ls "$d"$1-*.tsv.zst; done | sed "s/.*/'&'/" | paste -sd,; }
+files() { for d in "$ROOT"/*/; do [ -f "$d/DONE" ] && ls "$d"$1-*.tsv.zst 2>/dev/null; done | sed "s/.*/'&'/" | paste -sd,; }
 cat > "$INIT" <<SQL
 -- Leave most cores to the collector while it runs.
 SET threads = 4;

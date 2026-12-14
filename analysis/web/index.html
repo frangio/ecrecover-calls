@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ecrecover verifiers</title>
+<style>
+  :root { --fg: #1a1a1a; --muted: #6b6b6b; --border: #e2e2e2; --hover: #f4f4f4; --accent: #2563eb; --warn: #b45309; }
+  @media (prefers-color-scheme: dark) { :root { --fg: #e8e8e8; --muted: #9a9a9a; --border: #333; --hover: #222; --accent: #60a5fa; --warn: #f59e0b; } body { background: #141414; } }
+  body { font: 13px/20px system-ui, sans-serif; color: var(--fg); margin: 24px; }
+  h1 { font-size: 15px; font-weight: 500; margin: 0 0 4px; }
+  .muted { color: var(--muted); }
+  .small { font-size: 12px; }
+  .mono { font-family: ui-monospace, monospace; font-size: 12px; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .stats { display: flex; flex-wrap: wrap; gap: 8px 32px; margin: 16px 0; }
+  .stats div span { display: block; font-size: 15px; font-variant-numeric: tabular-nums; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin: 16px 0 8px; }
+  input[type=search] { font: inherit; padding: 4px 8px; border: 1px solid var(--border); border-radius: 6px; background: transparent; color: inherit; width: 280px; max-width: 100%; }
+  table { border-collapse: collapse; width: 100%; }
+  .mono, td.gas { white-space: nowrap; }
+  th, td { padding: 4px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { font-weight: 500; color: var(--muted); text-align: left; cursor: pointer; user-select: none; white-space: nowrap; position: sticky; top: 0; background: Canvas; }
+  th.num { text-align: right; }
+  th[aria-sort] { color: var(--fg); }
+  tbody tr.row { cursor: pointer; }
+  @media (hover: hover) { tbody tr.row:hover { background: var(--hover); } }
+  tr.open { background: var(--hover); }
+  .warn { color: var(--warn); }
+  .bar { display: inline-block; height: 6px; background: var(--accent); border-radius: 3px; vertical-align: middle; margin-left: 6px; }
+  .detail td { padding: 12px 8px 16px; }
+  .detail-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+  a { color: var(--accent); text-decoration: none; }
+  .wrap { overflow-x: auto; }
+  button.more { font: inherit; margin: 12px 0; padding: 4px 12px; border: 1px solid var(--border); border-radius: 6px; background: transparent; color: inherit; cursor: pointer; }
+</style>
+</head>
+<body>
+<h1>Who calls ecrecover</h1>
+<p class="muted small" id="scope"></p>
+<div class="stats" id="stats"></div>
+<div id="concentration"></div>
+<p class="muted small">
+  Verifier: the code address of the frame that called <span class="mono">0x01</span> (the implementation under
+  DELEGATECALL, the delegate for an EIP-7702 account). Not yet merged across clones or builds.
+  Shares of calls add up to 100%. Shares of transactions don't: one transaction can call several verifiers.
+</p>
+<div class="controls">
+  <input type="search" id="q" placeholder="Filter by address, selector or tx target">
+  <span class="muted small" id="count"></span>
+</div>
+<div class="wrap">
+<table>
+  <thead><tr id="head"></tr></thead>
+  <tbody id="body"></tbody>
+</table>
+</div>
+<button class="more" id="more" hidden>Show more</button>
+<script src="node_modules/d3/dist/d3.min.js"></script>
+<script src="node_modules/@observablehq/plot/dist/plot.umd.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
