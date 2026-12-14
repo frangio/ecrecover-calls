@@ -6,7 +6,7 @@ Each run lists the collector commit its binary was built from, the exact command
 
 - Blocks 25,622,393 to 26,622,392, the snapshot's head, in 50,000-block ranges.
 - Collector: `9223790`, binary `/data/bin/ecrecover-collector-9223790`. It passes `validation/check_block.sh` on blocks 4,000,000, 10,000,000, 21,000,000 and 26,622,000.
-- Output: `/data/out/recent/` on the instance. Started 2026-12-14 19:12 UTC as the systemd unit `collect-recent`, logging to `/data/collect-recent.log`.
+- Output: `/data/out/recent/` on the instance. Its `DONE` files were written empty and backfilled afterwards with the commit, the binary's sha256 and reth's success line from each range's `run.log`, since its binary predates `DONE` metadata. Started 2026-12-14 19:12 UTC as the systemd unit `collect-recent`, logging to `/data/collect-recent.log`.
 - Command:
 
   ```sh

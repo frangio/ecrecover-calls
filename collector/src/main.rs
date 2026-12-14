@@ -116,6 +116,8 @@ where
 }
 
 fn main() -> eyre::Result<()> {
+    // run_ranges.sh copies this line into each range's DONE file.
+    eprintln!("ecrecover-collector commit={}", env!("COLLECTOR_COMMIT"));
     let out_dir = std::env::var("ECRECOVER_OUT").unwrap_or_else(|_| ".".into());
     let writer = sink::start(out_dir.as_ref())?;
 

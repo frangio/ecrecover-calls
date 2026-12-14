@@ -60,7 +60,7 @@ We used an AWS i4i.4xlarge (16 vCPU, 128 GB RAM, 3.4 TB instance-store NVMe) wit
 
    To check other blocks, such as ones from earlier forks, fetch their traces with `validation/fetch_trace.sh <rpc-url> <block>`. `validation/probe_rpcs.sh` finds public RPCs that serve them, from [chainlist's list](https://chainlist.org/rpcs.json).
 
-4. Collect a block range as a systemd unit, so it survives the SSH session. `run_ranges.sh` splits the range into directories and marks one `DONE` only when reth reports re-executing exactly that range with no invalid blocks. It skips finished ranges, so running it again resumes:
+4. Collect a block range as a systemd unit, so it survives the SSH session. `run_ranges.sh` splits the range into directories and marks one `DONE` only when reth reports re-executing exactly that range with no invalid blocks. The `DONE` file records the collector commit the binary was built from (with `-dirty` if the source had uncommitted changes), the binary's sha256, and reth's success line. It skips finished ranges, so running it again resumes:
 
    ```sh
    sudo systemd-run --unit=collect --uid=$USER --working-directory=$PWD -p LimitNOFILE=1048576 \
@@ -71,7 +71,7 @@ We used an AWS i4i.4xlarge (16 vCPU, 128 GB RAM, 3.4 TB instance-store NVMe) wit
 
    48 tasks suit the i4i.4xlarge, which then runs at ~3.6 Ggas/s on 2024 blocks and ~4.3 Ggas/s near the head. Record the run in [RUNS.md](RUNS.md).
 
-5. Query the finished ranges with DuckDB:
+5. Query the finished ranges with DuckDB. `ddb.sh` refuses a directory whose finished ranges name different collector commits:
 
    ```sh
    analysis/ddb.sh /data/out/<name>
