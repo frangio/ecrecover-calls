@@ -1,0 +1,78 @@
+# EIP-8151 downstream breakage
+
+EIP-8151 restricts `ecrecover` for accounts that have code. This repository collects every call to the ecrecover precompile on Ethereum mainnet, so we can find the applications that would break and triage them. Every number we report should name the run in [RUNS.md](RUNS.md) and the query that produced it.
+
+The write-ups are Amp artifacts: the [breakage summary](https://ampcode.com/artifacts/eip-8151-breakage-summary-6b78a6a3-19c0-49be-a743-10edea35e591), the [triage plan](https://ampcode.com/artifacts/eip-8151-triage-plan-cf46c105-4371-42c9-8795-18fba959f404), and the [collector design](https://ampcode.com/artifacts/ecrecover-collector-design-f132b729-86a3-428b-9f10-f1144c72d26b).
+
+## How the data is collected
+
+`collector/` builds a copy of the stock reth v2.12.1 CLI whose EVM carries an inspector, and runs its `reth re-execute` command over a reth archive snapshot. `re-execute` executes historical blocks again from the stored state and checks the results against the chain. The inspector only observes: it records each ecrecover call and the frames above it, and does not change execution.
+
+Output goes to two zstd-compressed TSV files per run, `calls-*.tsv.zst` and `frames-*.tsv.zst`, with a header row. Byte strings and addresses are 0x-prefixed lowercase hex.
+
+`calls` has one row per call to `0x01`:
+
+| Column | Meaning |
+|---|---|
+| block_number, tx_index | The transaction's position in the chain |
+| frame_seq | This call's position among the transaction's call frames, counting the top-level call as 0 |
+| parent_seq | frame_seq of the frame that made the call, a row in `frames` |
+| depth | Call depth, 0 for the top-level call |
+| tx_origin, tx_to | The transaction's sender and its `to` |
+| caller | The address whose context made the call; under DELEGATECALL, the proxy |
+| code_address | The address whose code made the call; under DELEGATECALL, the implementation |
+| call_kind | Call, StaticCall, DelegateCall or CallCode |
+| value | Wei sent with the call |
+| input | The exact input, unparsed |
+| gas_forwarded, gas_used | Gas given to the precompile and gas it used |
+| stop | How the precompile ended, such as Return or OutOfGas |
+| output | The exact output; a recovered signer is its last 20 bytes |
+| signer_warm | 1 if the recovered signer was already in the access list, 0 if not, empty when nothing was recovered |
+
+`frames` has one row for each call frame with an ecrecover call anywhere beneath it, and no rows for other frames. Its columns are block_number, tx_index, frame_seq, parent_seq, depth, caller, address, code_address, code_hash (the hash of the code the frame ran), call_kind, value, gas_limit, gas_left, stop, input (the exact calldata, or initcode for a create), and topic0s. topic0s holds the topic0 of each event the frame emitted itself, comma-separated, with `-` for LOG0; it is filled only for frames that call ecrecover directly.
+
+A call row's parent frame is `frames.(block_number, tx_index, frame_seq) = calls.(block_number, tx_index, parent_seq)`.
+
+## Reproducing a run
+
+We used an AWS i4i.4xlarge (16 vCPU, 128 GB RAM, 3.4 TB instance-store NVMe) with Ubuntu 26.04. The snapshot needs ~2.5 TB. Instance-store disks are wiped when the instance stops, so don't stop it until the data is copied off.
+
+1. Copy this repository to the machine and provision it. This formats the data disk, installs the toolchain, reth and DuckDB, and starts the snapshot download (~1.5 TB, ~50 minutes):
+
+   ```sh
+   sudo infra/provision.sh /dev/nvme1n1
+   ```
+
+2. Build the collector inside a reth v2.12.1 checkout and name the binary after the commit it came from:
+
+   ```sh
+   collector/build.sh collector /data/work
+   cp /data/work/reth/target/release/ecrecover-collector /data/bin/ecrecover-collector-$(git rev-parse --short HEAD)
+   ```
+
+3. Validate the binary against public callTracer traces, once the download has finished. Each block's ecrecover calls and their parent frames' calldata must match exactly:
+
+   ```sh
+   for b in 21000000 26622000; do
+     validation/check_block.sh /data/bin/ecrecover-collector-<commit> /data/reth $b validation/ref/$b.calltracer.json.zst
+   done
+   ```
+
+   To check other blocks, such as ones from earlier forks, fetch their traces with `validation/fetch_trace.sh <rpc-url> <block>`. `validation/probe_rpcs.sh` finds public RPCs that serve them, from [chainlist's list](https://chainlist.org/rpcs.json).
+
+4. Collect a block range as a systemd unit, so it survives the SSH session. `run_ranges.sh` splits the range into directories with a `DONE` file each and skips finished ones, so running it again resumes:
+
+   ```sh
+   sudo systemd-run --unit=collect --uid=$USER --working-directory=$PWD -p LimitNOFILE=1048576 \
+     -p StandardOutput=append:/data/collect.log -p StandardError=append:/data/collect.log \
+     collector/run_ranges.sh /data/bin/ecrecover-collector-<commit> /data/reth /data/out/<name> <from> <to> 50000 \
+     --num-tasks 48 --blocks-per-chunk 250
+   ```
+
+   48 tasks suit the i4i.4xlarge, which then runs at ~3.6 Ggas/s on 2024 blocks and ~4.3 Ggas/s near the head. Record the run in [RUNS.md](RUNS.md).
+
+5. Query the finished ranges with DuckDB:
+
+   ```sh
+   analysis/ddb.sh /data/out/<name>
+   ```
