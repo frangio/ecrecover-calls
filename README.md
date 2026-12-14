@@ -16,20 +16,20 @@ Output goes to two zstd-compressed TSV files per run, `calls-*.tsv.zst` and `fra
 |---|---|
 | block_number, tx_index | The transaction's position in the chain |
 | frame_seq | This call's position among the transaction's call frames, counting the top-level call as 0 |
-| parent_seq | frame_seq of the frame that made the call, a row in `frames` |
+| parent_seq | frame_seq of the frame that made the call, a row in `frames`; empty for a transaction sent straight to `0x01` |
 | depth | Call depth, 0 for the top-level call |
 | tx_origin, tx_to | The transaction's sender and its `to` |
 | caller | The address whose context made the call; under DELEGATECALL, the proxy |
-| code_address | The address whose code made the call; under DELEGATECALL, the implementation |
+| code_address | The address whose code made the call: under DELEGATECALL, the implementation, and for an EIP-7702 delegated account, its delegate. Empty without a calling frame |
 | call_kind | Call, StaticCall, DelegateCall or CallCode |
-| value | Wei sent with the call |
+| value | The call's value; for DELEGATECALL it is the inherited value, and nothing is transferred |
 | input | The exact input, unparsed |
 | gas_forwarded, gas_used | Gas given to the precompile and gas it used |
-| stop | How the precompile ended, such as Return or OutOfGas |
+| stop | How the call ended, such as Return or OutOfGas. Calls that failed before reaching the precompile, such as CALL with too little balance, also get a row |
 | output | The exact output; a recovered signer is its last 20 bytes |
-| signer_warm | 1 if the recovered signer was already in the access list, 0 if not, empty when nothing was recovered |
+| signer_warm | 1 if the recovered signer was already warm (EIP-2929), 0 if not; empty when nothing was recovered and before Berlin |
 
-`frames` has one row for each call frame with an ecrecover call anywhere beneath it, and no rows for other frames. Its columns are block_number, tx_index, frame_seq, parent_seq, depth, caller, address, code_address, code_hash (the hash of the code the frame ran), call_kind, value, gas_limit, gas_left, stop, input (the exact calldata, or initcode for a create), and topic0s. topic0s holds the topic0 of each event the frame emitted itself, comma-separated, with `-` for LOG0; it is filled only for frames that call ecrecover directly.
+`frames` has one row for each call frame with an ecrecover call anywhere beneath it, and no rows for other frames. Its columns are block_number, tx_index, frame_seq, parent_seq (empty for the top-level frame), depth, caller (`msg.sender` as the frame's code sees it), address (the context the frame ran in), code_address (where its code came from, resolved as in `calls`), code_hash (the hash of the code the frame ran), call_kind, value, gas_limit, gas_left, stop, input (the exact calldata, or initcode for a create), and topic0s. topic0s holds the topic0 of each event the frame emitted itself, comma-separated, with `-` for LOG0; it is filled only for frames that call ecrecover directly. It includes events of frames that reverted, and a frame's events are in the receipt only if neither it nor any ancestor reverted.
 
 A call row's parent frame is `frames.(block_number, tx_index, frame_seq) = calls.(block_number, tx_index, parent_seq)`.
 
@@ -50,17 +50,17 @@ We used an AWS i4i.4xlarge (16 vCPU, 128 GB RAM, 3.4 TB instance-store NVMe) wit
    cp /data/work/reth/target/release/ecrecover-collector /data/bin/ecrecover-collector-$(git rev-parse --short HEAD)
    ```
 
-3. Validate the binary against public callTracer traces, once the download has finished. Each block's ecrecover calls and their parent frames' calldata must match exactly:
+3. Validate the binary against public callTracer traces, once the download has finished. Each ecrecover call, with the calldata of the frame that made it, must match exactly. The committed traces cover blocks from before Byzantium (4,000,000), before Berlin (10,000,000), and two recent ones:
 
    ```sh
-   for b in 21000000 26622000; do
+   for b in 4000000 10000000 21000000 26622000; do
      validation/check_block.sh /data/bin/ecrecover-collector-<commit> /data/reth $b validation/ref/$b.calltracer.json.zst
    done
    ```
 
    To check other blocks, such as ones from earlier forks, fetch their traces with `validation/fetch_trace.sh <rpc-url> <block>`. `validation/probe_rpcs.sh` finds public RPCs that serve them, from [chainlist's list](https://chainlist.org/rpcs.json).
 
-4. Collect a block range as a systemd unit, so it survives the SSH session. `run_ranges.sh` splits the range into directories with a `DONE` file each and skips finished ones, so running it again resumes:
+4. Collect a block range as a systemd unit, so it survives the SSH session. `run_ranges.sh` splits the range into directories and marks one `DONE` only when reth reports re-executing exactly that range with no invalid blocks. It skips finished ranges, so running it again resumes:
 
    ```sh
    sudo systemd-run --unit=collect --uid=$USER --working-directory=$PWD -p LimitNOFILE=1048576 \

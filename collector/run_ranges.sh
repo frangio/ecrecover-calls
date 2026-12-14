@@ -1,10 +1,15 @@
 #!/usr/bin/env bash
 # Runs ecrecover-collector over [FROM, TO] in fixed-size ranges, one output directory per range.
-# A range whose directory has a DONE file is skipped, so rerunning resumes after a failure.
+# A range gets a DONE file only when reth reports re-executing exactly that range without invalid
+# blocks, and both output files exist. Ranges with DONE are skipped, so rerunning resumes.
 # Usage: run_ranges.sh <binary> <datadir> <out-root> <from> <to> <range-size> [extra re-execute args...]
-set -uo pipefail
+set -euo pipefail
 BIN=$1 DATADIR=$2 OUT=$3 FROM=$4 TO=$5 SIZE=$6
 shift 6
+for arg in "$@"; do
+  # reth exits 0 after skipping invalid blocks, which would leave their calls out silently.
+  [[ $arg == --skip-invalid-blocks* ]] && { echo "refusing --skip-invalid-blocks" >&2; exit 2; }
+done
 ulimit -n 1048576 2>/dev/null || sudo prlimit --pid $$ --nofile=1048576:1048576
 
 for ((start = FROM; start <= TO; start += SIZE)); do
@@ -13,12 +18,15 @@ for ((start = FROM; start <= TO; start += SIZE)); do
   [ -f "$dir/DONE" ] && continue
   rm -rf "$dir"; mkdir -p "$dir"
   t0=$(date +%s)
+  code=0
   ECRECOVER_OUT="$dir" "$BIN" re-execute --datadir "$DATADIR" --from "$start" --to "$end" "$@" \
-    > "$dir/run.log" 2>&1
-  code=$?
-  if [ $code -ne 0 ]; then
-    echo "$(date -u +%FT%TZ) range $start-$end FAILED exit=$code" >&2
-    exit $code
+    > "$dir/run.log" 2>&1 || code=$?
+  # reth also exits 0 when interrupted or when it clamps --to to its head, so check what it did.
+  want="Re-executed successfully start_block=$start end_block=$end total_executed_blocks=$((end - start + 1)) "
+  if [ $code -ne 0 ] || ! sed 's/\x1b\[[0-9;]*m//g' "$dir/run.log" | grep -qF "$want" \
+    || [ "$(ls "$dir"/calls-*.tsv.zst "$dir"/frames-*.tsv.zst | wc -l)" -ne 2 ]; then
+    echo "$(date -u +%FT%TZ) range $start-$end FAILED exit=$code; see $dir/run.log" >&2
+    exit 1
   fi
   echo "$(date -u +%FT%TZ) range $start-$end done in $(( $(date +%s) - t0 ))s"
   touch "$dir/DONE"

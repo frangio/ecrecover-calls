@@ -4,7 +4,7 @@ use crate::sink::{self, Batch};
 use alloy_primitives::{address, hex::encode_prefixed as hex, Address, Bytes, Log, B256, U256};
 use evm2::{
     interpreter::{Interpreter, Message, MessageKind, MessageResult},
-    BaseEvmTypes, Inspector, InspectorConfig, LoadError,
+    BaseEvmTypes, EvmFeatures, Inspector, InspectorConfig, LoadError,
 };
 use std::fmt::Write;
 
@@ -16,11 +16,15 @@ type T = BaseEvmTypes;
 
 struct Frame {
     seq: u32,
-    parent_seq: u32,
+    /// `None` for the transaction's top-level frame.
+    parent_seq: Option<u32>,
     depth: u16,
     kind: MessageKind,
+    /// `msg.sender` as the frame's code sees it; under DELEGATECALL, the parent's own caller.
     caller: Address,
     address: Address,
+    /// Where the frame's code came from: the implementation under DELEGATECALL, and the
+    /// delegate for an EIP-7702 delegated account.
     code_address: Address,
     gas_limit: u64,
     value: U256,
@@ -94,7 +98,7 @@ impl Collector {
         // the caller's memory, which is `interp`'s; `Evm::message_input` is only for precompiles
         // and yields nothing for other frames here.
         let input = message.input.to_bytes(interp.memory());
-        let parent_seq = self.stack.last().map_or(0, |parent| parent.seq);
+        let parent_seq = self.stack.last().map(|parent| parent.seq);
         self.stack.push(Frame {
             seq: self.frame_seq,
             parent_seq,
@@ -102,7 +106,7 @@ impl Collector {
             kind: message.kind,
             caller: message.caller,
             address: message.destination,
-            code_address: message.call_target,
+            code_address: message.code_address,
             gas_limit: message.gas_limit,
             value: message.value,
             code_hash: None,
@@ -120,18 +124,26 @@ impl Collector {
         let gas_left = result.gas.remaining();
 
         if frame.is_ecrecover {
-            // The calling frame's code made this call; under DELEGATECALL it differs from
-            // `caller`, the context the code ran in.
-            let code_address = self.stack.last().map_or(Address::ZERO, |parent| parent.code_address);
+            // The calling frame ran in `address`'s context with `code_address`'s code; they
+            // differ under DELEGATECALL. `frame.caller` is not used: for a DELEGATECALL straight
+            // to 0x01 it is the parent's own caller. A transaction sent to 0x01 has no parent.
+            let parent = self.stack.last();
+            let caller = parent.map_or(frame.caller, |parent| parent.address);
+            let code_address = parent.map(|parent| hex(parent.code_address)).unwrap_or_default();
+            let host = interp.host();
             let signer_warm = match result.output.len() {
-                32 => {
+                // Accounts have no warm or cold state before Berlin (EIP-2929).
+                32 if host.feature(EvmFeatures::EIP2929) => {
                     let signer = Address::from_slice(&result.output[12..]);
-                    // Skips the database read for a cold account, so it neither loads nor warms it.
-                    let warm = match interp.host().state_mut().account_with_skip(&signer, true) {
-                        Ok(account) => account.is_warm(),
-                        Err(LoadError::ColdLoadSkipped) => false,
-                        Err(LoadError::Database(err)) => panic!("database error: {err}"),
-                    };
+                    // Neither check loads an account that isn't loaded yet, so the state and the
+                    // block access list are unchanged: a prewarmed account is warm, and
+                    // `account_with_skip` returns a loaded account or skips a cold one.
+                    let warm = host.state().prewarm_set().is_warm(&signer)
+                        || match host.state_mut().account_with_skip(&signer, true) {
+                            Ok(account) => account.is_warm(),
+                            Err(LoadError::ColdLoadSkipped) => false,
+                            Err(LoadError::Database(err)) => panic!("database error: {err}"),
+                        };
                     if warm { "1" } else { "0" }
                 }
                 _ => "",
@@ -141,12 +153,12 @@ impl Collector {
                 "{block}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{:?}\t{}\t{}\t{}\t{}\t{:?}\t{}\t{signer_warm}",
                 self.tx_index,
                 frame.seq,
-                frame.parent_seq,
+                frame.parent_seq.map(|seq| seq.to_string()).unwrap_or_default(),
                 frame.depth,
                 hex(self.tx_origin),
                 hex(self.tx_to),
-                hex(frame.caller),
-                hex(code_address),
+                hex(caller),
+                code_address,
                 frame.kind,
                 frame.value,
                 hex(&frame.input),
@@ -169,7 +181,7 @@ impl Collector {
                 "{block}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{:?}\t{}\t{}\t{gas_left}\t{:?}\t{}\t{}",
                 self.tx_index,
                 frame.seq,
-                frame.parent_seq,
+                frame.parent_seq.map(|seq| seq.to_string()).unwrap_or_default(),
                 frame.depth,
                 hex(frame.caller),
                 hex(frame.address),
