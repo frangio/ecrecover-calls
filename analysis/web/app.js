@@ -8,33 +8,11 @@
   const addr = (a) => (a && a.startsWith('0x') ? `<a class="mono" href="https://etherscan.io/address/${a}" target="_blank" rel="noopener" title="${a}">${short(a)}</a>` : `<span class="muted">${a || ''}</span>`)
   const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;')
 
-  function sparkline(values, w = 80, h = 18) {
-    const max = Math.max(1, ...values)
-    const pts = values.map((v, i) => `${((i / (values.length - 1)) * w).toFixed(1)},${(h - 1 - (v / max) * (h - 2)).toFixed(1)}`)
-    return `<svg width="${w}" height="${h}" aria-hidden="true"><polyline fill="none" stroke="currentColor" stroke-width="1.2" points="${pts.join(' ')}"/></svg>`
-  }
-  const gasText = (v) => (v.distinct_gas === 1 ? `always ${fmt(v.min_gas)}` : `${fmt(v.min_gas)}–${fmt(v.max_gas)}`)
-
   const COLS = [
-    { key: 'rank', label: '#', num: true, get: (v) => v.rank },
     { key: 'verifier', label: 'Verifier', get: (v) => v.verifier, html: (v) => addr(v.verifier) },
     { key: 'calls', label: 'Calls', num: true, get: (v) => v.calls, html: (v, t) => `${fmt(v.calls)}<span class="bar" style="width:${Math.max(1, pct(v.calls, t.maxCalls) * 0.6)}px"></span>` },
     { key: 'pcalls', label: '% calls', num: true, get: (v) => v.calls, html: (v, t) => pctText(pct(v.calls, t.calls)) },
-    { key: 'cum', label: 'Cum. % calls', num: true, get: (v) => v.cum, html: (v) => pctText(v.cum) },
-    { key: 'txs', label: 'Txs', num: true, get: (v) => v.txs, html: (v) => fmt(v.txs) },
-    { key: 'ptxs', label: '% txs', num: true, get: (v) => v.txs, html: (v, t) => pctText(pct(v.txs, t.txs)) },
-    { key: 'signers', label: 'Signers', num: true, get: (v) => v.signers, html: (v) => fmt(v.signers) },
-    { key: 'origin', label: 'Signer is sender', num: true, get: (v) => pct(v.signer_is_origin, v.recoveries), html: (v) => pctText(pct(v.signer_is_origin, v.recoveries)) },
-    { key: 'contexts', label: 'Addresses running it', num: true, get: (v) => v.contexts, html: (v) => fmt(v.contexts) },
-    { key: 'gas', label: 'Gas forwarded', get: (v) => v.min_gas, cls: 'gas', html: (v) => gasText(v) },
-    { key: 'sel', label: 'Top selector', get: (v) => v.top_selectors?.[0]?.selector, html: (v) => topOne(v.top_selectors, 'selector', v.calls, (s) => `<span class="mono">${esc(s)}</span>`) },
-    { key: 'txto', label: 'Top tx target', get: (v) => v.top_tx_to?.[0]?.tx_to, html: (v) => topOne(v.top_tx_to, 'tx_to', v.calls, addr) },
-    { key: 'trend', label: 'Trend', get: (v) => 0, html: (v) => sparkline(v.trend) },
   ]
-  function topOne(list, k, total, render) {
-    const t = list?.[0]
-    return t ? `${render(t[k])} <span class="muted small">${pctText(pct(t.calls, total))}</span>` : ''
-  }
 
   const state = { sort: 'calls', desc: true, q: '', shown: PAGE, open: null }
   let all = [], totals = {}
