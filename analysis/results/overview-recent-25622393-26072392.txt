@@ -1,0 +1,60 @@
+Finished ranges: 9, collector commit 9223790
+-- Loading resources from /tmp/tmp.GggBjJmUXu.sql
+  q  first_block  last_block  calls  txs  recoveries  code_addresses  callers  signers 
+ varchar  int64  int64  int64  int64  int64  int64  int64  int64  
+ totals  25622393  26072392  21627442  8899427  21626587  5544  780387  1895977 
+  q  recoveries_below_3200  cold_below_6100  warm  cold  
+ varchar  int64  int64  int64  int64  
+ gas  90  189  4966915  16659672 
+  q  signer_is_origin  signer_is_caller_context  recoveries 
+ varchar  int64  int64  int64  
+ signer  1103061  2782638  21626587 
+  q  code_address  calls  pct  signers  pct_signer_is_origin  min_gas 
+ varchar  varchar  int64  double  int64  double  int64  
+ top code  0x516f010c9ab452d70e0c6f78b9e698249a66d2ac  3713974  17.2  3695  0.1  195922 
+ top code  0x0000000000000068f116a894984e2db1123eb395  857878  4.0  65001  0.0  12458 
+ top code  0x000000000022d473030f116ddee9f6b43ac78ba3  830808  3.8  101509  35.5  2363 
+ top code  0x000056f7000000ece9003ca63978907a00ffd100  580225  2.7  1  0.0  2521 
+ top code  0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0  560193  2.6  19  0.0  42549 
+ top code  0x777777777777aec03fd955926dbf81597e66834c  546123  2.5  1  0.0  21650 
+ top code  0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5  541794  2.5  16  0.0  157491 
+ top code  0xd7f86b4b8cae7d942340ff628f82735b7a20893a  523716  2.4  523716  0.0  114833 
+ top code  0xd2e28229f6f2c235e57de2ebc727025a1d0530fb  521702  2.4  120707  0.1  21285 
+ top code  0x3ad88467e40399dc6ae10427f8b0842348d9076c  499818  2.3  111  1.0  74451 
+ top code  0xe6cae83bde06e4c305530e199d7217f42808555b  496970  2.3  136504  0.0  20808 
+ top code  0x696ada227454bd0bf38e8605ab7bacc02a293605  470984  2.2  46787  2.9  46612 
+ top code  0x0000fb7702036ff9f76044a501ac1aa74cbab16b  465398  2.2  94663  0.0  31174 
+ top code  0x440c1a9786d3c6f09da46b6d42320e0cf2f336a7  394670  1.8  11  0.0  333 
+ top code  0x0c6c73865429e1d87b7b817b95bb1f38f2136529  337602  1.6  5  0.0  376618 
+  15 rows  7 columns
+  q  code_address  recoveries  min_gas  max_gas 
+  varchar  varchar  int64  int64  int64  
+ low gas code  0xcc4c47cf0175aa8108e78679c2586a0a6abb242a  76  3868  5799 
+ low gas code  0x111111125421ca6dc452d289314280a0f8842a65  23  3023  6041 
+ low gas code  0x226dfef4531332b5aa22bdfd1042f67b41ec336a  10  3072  3072 
+ low gas code  0x000000000022d473030f116ddee9f6b43ac78ba3  10  3264  6025 
+ low gas code  0x9a1d0059f5534e7a6c6c4dae390ebd3a731bd7dc  8  3701  5982 
+ low gas code  0x3fcfceec89af680d67064e85eea8cf4a22f5f0e8  8  3072  3072 
+ low gas code  0xd90d550a7f8c5440139e196f3ed3a9f7a5137f8f  6  5884  5919 
+ low gas code  0xc78e6f79f0e33e89859043559fd2bbe48e34ba05  6  3072  3072 
+ low gas code  0x0000000025e904c59afdb33d50f982d46a7ff880  5  3654  5802 
+ low gas code  0xd311714b074d4c38d2a9e8c0a27c14fe8fdd9ecb  4  3072  3072 
+  10 rows  5 columns
+  q  selector  calls  pct  code_addresses 
+  varchar  varchar  int64  double  int64  
+ top parent selector  0x0f484ad5  3568422  16.5  1 
+ top parent selector  0x19822f7c  1380091  6.4  103 
+ top parent selector  0x52b7512c  861014  4.0  64 
+ top parent selector  0x1626ba7e  729154  3.4  203 
+ top parent selector  0xb1dc65a4  722272  3.3  359 
+ top parent selector  0xd9c45357  695693  3.2  2 
+ top parent selector  0xc0fd8bde  683277  3.2  7 
+ top parent selector  0xb143044b  665962  3.1  39 
+ top parent selector  0x87201b41  604278  2.8  2 
+ top parent selector  0x01e4d72a  580308  2.7  6 
+ top parent selector  0xde5e0b9a  541794  2.5  1 
+ top parent selector  0x301f42e9  523716  2.4  1 
+ top parent selector  0x2fa9d18b  504379  2.3  2 
+ top parent selector  0x0db39b93  471061  2.2  3 
+ top parent selector  0xe9ae5c53  449770  2.1  8 
+  15 rows  5 columns
