@@ -2,11 +2,23 @@
 
 Each run lists the collector commit its binary was built from, the exact command, and where the output is. All runs use the reth archive snapshot at block 26,622,392 (see `infra/provision.sh`) on the AWS i4i.4xlarge described in the README.
 
-## recent: the last 1,000,000 blocks
+## recent2: the last 1,000,000 blocks, with logs
+
+- Blocks 25,622,393 to 26,622,392, in 50,000-block ranges, like `recent`, with the `logs` table added.
+- Collector: `51b69f8`, binary `/data/bin/ecrecover-collector-51b69f8`. It passes `validation/check_block.sh`, calls and logs, on blocks 4,000,000, 10,000,000, 21,000,000 and 26,622,000.
+- Output: `/data/out/recent2/` on the instance. Started 2026-12-14 22:06 UTC as the systemd unit `collect-recent2`, logging to `/data/collect-recent2.log`.
+- Command:
+
+  ```sh
+  run_ranges.sh /data/bin/ecrecover-collector-51b69f8 /data/reth /data/out/recent2 25622393 26622392 50000 \
+    --num-tasks 48 --blocks-per-chunk 250
+  ```
+
+## recent: the last 1,000,000 blocks, without logs
 
 - Blocks 25,622,393 to 26,622,392, the snapshot's head, in 50,000-block ranges.
 - Collector: `9223790`, binary `/data/bin/ecrecover-collector-9223790`. It passes `validation/check_block.sh` on blocks 4,000,000, 10,000,000, 21,000,000 and 26,622,000.
-- Output: `/data/out/recent/` on the instance. Its `DONE` files were written empty and backfilled afterwards with the commit, the binary's sha256 and reth's success line from each range's `run.log`, since its binary predates `DONE` metadata. Started 2026-12-14 19:12 UTC as the systemd unit `collect-recent`, logging to `/data/collect-recent.log`.
+- Output: `/data/out/recent/` on the instance. Its `DONE` files were written empty and backfilled afterwards with the commit, the binary's sha256 and reth's success line from each range's `run.log`, since its binary predates `DONE` metadata. Ran 2026-12-14 19:12 to 21:16 UTC as the systemd unit `collect-recent`, logging to `/data/collect-recent.log`: 20 ranges, 49,254,107 calls. Its frames have a `topic0s` column, the topic0 of each event, filled only for frames that call `0x01` directly, and there is no `logs` table.
 - Command:
 
   ```sh
