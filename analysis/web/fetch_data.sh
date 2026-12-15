@@ -4,4 +4,4 @@
 set -euo pipefail
 HERE=$(dirname "$(realpath "$0")")
 mkdir -p "$HERE/data"
-scp ${SSH_KEY:+-i "$SSH_KEY"} "$1:$2/verifiers.json" "$1:$2/totals.json" "$1:$2/names.json" "$1:$2/signatures.json" "$HERE/data/"
+scp ${SSH_KEY:+-i "$SSH_KEY"} "$1:$2/groups.json" "$1:$2/totals.json" "$1:$2/names.json" "$1:$2/signatures.json" "$HERE/data/"

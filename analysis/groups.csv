@@ -1,0 +1,5 @@
+group,verifier,note
+Permit2,0x000000000022d473030f116ddee9f6b43ac78ba3,Uniswap Permit2
+Seaport,0x0000000000000068f116a894984e2db1123eb395,Seaport 1.6
+Seaport,0x00000000000000adc04c56bf30ac9d3c0aaf14dc,Seaport 1.5
+CoW,0x9008d19f58aabd9ed0d60971565aa8510560ab41,GPv2Settlement

@@ -51,8 +51,8 @@ for line in open(os.path.join(d, "recompile.jsonl")):
 
 sigs_path = os.path.join(d, "signatures.json")
 rows = {(r["verifier"], r["selector"]): r for r in json.load(open(sigs_path))}
-wanted = {(r["verifier"], s["selector"]) for r in json.load(open(os.path.join(d, "verifiers.json")))
-          for s in r["selectors"] or []}
+wanted = {(v["verifier"], s["selector"]) for g in json.load(open(os.path.join(d, "groups.json")))
+          for v in g["verifiers"] for s in v["selectors"] or []}
 named = 0
 for key in wanted & found.keys():
     if not rows.get(key, {}).get("from_abi"):

@@ -4,7 +4,7 @@
 -- Also looks up the text signature of every calling-frame selector in Sourcify's signature table,
 -- which holds the functions of all verified contracts. A selector can match more than one
 -- signature; all of them are kept.
--- Reads $VERIFIERS_OUT/verifiers.json and $SOURCIFY/v2, writes $VERIFIERS_OUT/names.json,
+-- Reads $VERIFIERS_OUT/groups.json and $SOURCIFY/v2, writes $VERIFIERS_OUT/names.json,
 -- $VERIFIERS_OUT/signatures.json and $VERIFIERS_OUT/recompile.jsonl (see the end of this file).
 -- Run with: VERIFIERS_OUT=... SOURCIFY=/data/sourcify duckdb < analysis/sourcify_names.sql
 -- Leave most cores to a running collection.
@@ -13,10 +13,14 @@ SET threads = 4;
 SET VARIABLE dir = getenv('VERIFIERS_OUT');
 SET VARIABLE src = getenv('SOURCIFY') || '/v2/';
 
+-- The verifiers of every group, with their selectors.
+CREATE TEMP TABLE gv AS
+SELECT v.verifier AS verifier, v.selectors AS selectors
+FROM (SELECT unnest(verifiers) AS v FROM read_json(getvariable('dir') || '/groups.json'));
+
 CREATE TEMP TABLE want AS
-SELECT verifier, unhex(substr(verifier, 3)) AS address
-FROM read_json(getvariable('dir') || '/verifiers.json')
-WHERE verifier LIKE '0x%';
+SELECT DISTINCT verifier, unhex(substr(verifier, 3)) AS address
+FROM gv WHERE verifier LIKE '0x%';
 
 CREATE TEMP TABLE d AS
 SELECT w.verifier, d.id AS deployment_id
@@ -44,8 +48,8 @@ TO (getvariable('dir') || '/names.json') (FORMAT json, ARRAY true);
 -- an unverified verifier, gets every function signature in Sourcify with that selector instead;
 -- these can be unrelated collisions.
 CREATE TEMP TABLE vs AS
-SELECT verifier, s.selector AS selector, unhex(substr(s.selector, 3)) AS hash
-FROM (SELECT verifier, unnest(selectors) AS s FROM read_json(getvariable('dir') || '/verifiers.json'))
+SELECT DISTINCT verifier, s.selector AS selector, unhex(substr(s.selector, 3)) AS hash
+FROM (SELECT verifier, unnest(selectors) AS s FROM gv)
 WHERE length(s.selector) = 10;
 
 CREATE TEMP TABLE sig AS

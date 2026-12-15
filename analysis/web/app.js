@@ -1,5 +1,6 @@
-// Renders data/verifiers.json and data/totals.json, written by analysis/verifiers.sql, and
-// data/names.json and data/signatures.json, written by analysis/sourcify_names.sql.
+// Renders data/groups.json and data/totals.json, written by analysis/verifiers.sql, and
+// data/names.json and data/signatures.json, written by analysis/sourcify_names.sql and
+// analysis/method_ids.py. Groups drill into their verifiers, verifiers into their selectors.
 {
   const PAGE = 200
   const fmt = (n) => n.toLocaleString('en-US')
@@ -8,19 +9,30 @@
   const short = (a) => (a && a.startsWith('0x') ? a.slice(0, 8) + '…' + a.slice(-4) : a || '')
   const addr = (a) => (a && a.startsWith('0x') ? `<a class="mono" href="https://etherscan.io/address/${a}" target="_blank" rel="noopener" title="${a}">${short(a)}</a>` : `<span class="muted">${a || ''}</span>`)
   const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;')
+  const isAddr = (s) => /^0x[0-9a-f]{40}$/.test(s)
+  const blocksHtml = (n, d) => `${fmt(n)} <span class="muted">(${pctText(pct(n, d))})</span>`
+
+  const state = { sort: 'blocks', desc: true, q: '', shown: PAGE, open: new Set() }
+  let all = [], totals = {}, sigs = new Map(), names = new Map()
+
+  const nameHtml = (v) => {
+    const n = names.get(v)
+    return n?.name ? `<span title="${esc(n.fully_qualified_name)}">${esc(n.name)}</span>` : '<span class="muted">—</span>'
+  }
+  const chev = (key) => `<span class="chev">${state.open.has(key) ? '▾' : '▸'}</span>`
 
   const COLS = [
-    { key: 'verifier', label: 'Verifier', get: (v) => v.verifier, html: (v) => `<span class="chev">${state.open === v.verifier ? '▾' : '▸'}</span>${addr(v.verifier)}` },
-    { key: 'name', label: 'Contract name (Sourcify)', get: (v) => v.name, html: (v) => (v.name ? `<span title="${esc(v.fully_qualified_name)}">${esc(v.name)}</span>` : '<span class="muted">—</span>') },
-    { key: 'blocks', label: 'Blocks', num: true, get: (v) => v.blocks, html: (v, t) => `${fmt(v.blocks)} <span class="muted">(${pctText(pct(v.blocks, t.blocks))})</span><span class="bar" style="width:${Math.max(1, pct(v.blocks, t.maxBlocks) * 0.6)}px"></span>` },
+    { key: 'rank', label: 'Rank', num: true, get: (g) => g.rank, html: (g) => fmt(g.rank) },
+    { key: 'group', label: 'Group', get: (g) => g.group, html: (g) => chev('g:' + g.group) + (isAddr(g.group) ? addr(g.group) : esc(g.group)) },
+    { key: 'name', label: 'Contract name', get: (g) => g.name,
+      html: (g) => (g.verifiers.length === 1 ? nameHtml(g.verifiers[0].verifier) : `<span class="muted">${g.verifiers.length} verifiers</span>`) },
+    { key: 'blocks', label: 'Blocks', num: true, get: (g) => g.blocks, html: (g) => blocksHtml(g.blocks, totals.blocks) },
   ]
-
-  const state = { sort: 'blocks', desc: true, q: '', shown: PAGE, open: null }
-  let all = [], totals = {}, sigs = new Map()
 
   function rows() {
     const q = state.q.toLowerCase()
-    let r = all.filter((v) => !q || v.verifier.includes(q) || v.selectors?.some((s) => s.selector?.includes(q)))
+    let r = all.filter((g) => !q || g.group.toLowerCase().includes(q) || g.verifiers.some((v) =>
+      v.verifier.includes(q) || names.get(v.verifier)?.name?.toLowerCase().includes(q) || v.selectors?.some((s) => s.selector?.includes(q))))
     const col = COLS.find((c) => c.key === state.sort)
     r = r.slice().sort((a, b) => {
       const x = col.get(a), y = col.get(b)
@@ -30,30 +42,39 @@
     return r
   }
 
-  // One sub-row per selector of the calling frame. Its signature comes from the verifier's own
-  // verified code when it has one (its ABI, or recompiling it); otherwise it lists other Sourcify
-  // functions with that selector, which can be unrelated collisions, so they are marked and capped.
+  // A selector's signature comes from its verifier's own verified code when it has one (its ABI, or
+  // recompiling it); otherwise it lists other Sourcify functions with that selector, which can be
+  // unrelated collisions, so they are marked and capped.
   function sigHtml(g) {
     if (!g) return '<span class="muted">—</span>'
     if (g.from_abi) return g.signatures.map(esc).join('<br>')
     const more = g.signatures.length > 3 ? `<br>+${g.signatures.length - 3} more` : ''
     return `<span class="muted" title="Not from this verifier's verified code: other contracts' functions with this selector">? ${g.signatures.slice(0, 3).map(esc).join('<br>? ')}${more}</span>`
   }
-  function subrows(v) {
-    return `<tr class="sub subhead"><td>Selector</td><td>Signature</td><td class="num">Blocks</td></tr>` +
-      (v.selectors || []).map((s) => `<tr class="sub"><td class="mono">${esc(s.selector || '(empty)')}</td>
-        <td class="mono sig">${sigHtml(sigs.get(v.verifier + s.selector))}</td>
-        <td class="num">${fmt(s.blocks)} <span class="muted">(${pctText(pct(s.blocks, v.blocks))})</span></td></tr>`).join('')
+  function selectorRows(v) {
+    return `<tr class="sub lvl2 subhead"><td></td><td>Selector</td><td>Signature</td><td class="num">Blocks</td></tr>` +
+      (v.selectors || []).map((s) => `<tr class="sub lvl2"><td></td><td class="mono">${esc(s.selector || '(empty)')}</td>
+        <td class="mono sig">${sigHtml(sigs.get(v.verifier + s.selector))}</td><td class="num">${blocksHtml(s.blocks, v.blocks)}</td></tr>`).join('')
+  }
+  function verifierRows(g) {
+    return `<tr class="sub lvl1 subhead"><td></td><td>Verifier</td><td>Contract name</td><td class="num">Blocks</td></tr>` +
+      g.verifiers.map((v) => {
+        const key = `v:${g.group}|${v.verifier}`
+        return `<tr class="sub lvl1 toggle ${state.open.has(key) ? 'open' : ''}" data-key="${esc(key)}"><td></td><td class="key">${chev(key)}${addr(v.verifier)}</td>
+          <td>${nameHtml(v.verifier)}</td><td class="num">${blocksHtml(v.blocks, g.blocks)}</td></tr>` +
+          (state.open.has(key) ? selectorRows(v) : '')
+      }).join('')
   }
 
   function render() {
     const r = rows()
-    document.getElementById('count').textContent = `${fmt(r.length)} verifiers`
+    document.getElementById('count').textContent = `${fmt(r.length)} groups`
     document.getElementById('head').innerHTML = COLS.map((c) => `<th class="${c.num ? 'num' : ''}" data-key="${c.key}" ${state.sort === c.key ? `aria-sort="${state.desc ? 'descending' : 'ascending'}"` : ''}>${c.label}${state.sort === c.key ? (state.desc ? ' ↓' : ' ↑') : ''}</th>`).join('')
-    const t = { blocks: totals.blocks, maxBlocks: all[0]?.blocks || 1 }
-    document.getElementById('body').innerHTML = r.slice(0, state.shown).map((v) =>
-      `<tr class="row ${state.open === v.verifier ? 'open' : ''}" data-v="${esc(v.verifier)}">${COLS.map((c) => `<td class="${c.num ? 'num' : ''}">${c.html(v, t)}</td>`).join('')}</tr>` +
-      (state.open === v.verifier ? subrows(v) : '')).join('')
+    document.getElementById('body').innerHTML = r.slice(0, state.shown).map((g) => {
+      const key = 'g:' + g.group
+      return `<tr class="row toggle ${state.open.has(key) ? 'open' : ''}" data-key="${esc(key)}">${COLS.map((c) => `<td class="${c.num ? 'num' : ''} ${c.key === 'group' ? 'key' : ''}">${c.html(g)}</td>`).join('')}</tr>` +
+        (state.open.has(key) ? verifierRows(g) : '')
+    }).join('')
     const more = document.getElementById('more')
     more.hidden = r.length <= state.shown
     more.textContent = `Show ${Math.min(PAGE, r.length - state.shown)} more`
@@ -62,27 +83,27 @@
   document.getElementById('head').addEventListener('click', (e) => {
     const k = e.target.closest('th')?.dataset.key
     if (!k) return
-    state.desc = state.sort === k ? !state.desc : k !== 'verifier'
+    state.desc = state.sort === k ? !state.desc : !['group', 'name', 'rank'].includes(k)
     state.sort = k
     render()
   })
   document.getElementById('body').addEventListener('click', (e) => {
     if (e.target.closest('a')) return
-    const tr = e.target.closest('tr.row')
-    if (!tr) return
-    state.open = state.open === tr.dataset.v ? null : tr.dataset.v
+    const key = e.target.closest('tr.toggle')?.dataset.key
+    if (!key) return
+    state.open.has(key) ? state.open.delete(key) : state.open.add(key)
     render()
   })
   document.getElementById('q').addEventListener('input', (e) => { state.q = e.target.value.trim(); state.shown = PAGE; render() })
   document.getElementById('more').addEventListener('click', () => { state.shown += PAGE; render() })
 
   const load = (f) => fetch(`data/${f}`, { cache: 'no-cache' }).then((r) => r.json())
-  Promise.all([load('verifiers.json'), load('totals.json'), load('names.json'), load('signatures.json')]).then(([v, t, n, g]) => {
+  Promise.all([load('groups.json'), load('totals.json'), load('names.json'), load('signatures.json')]).then(([gs, t, n, s]) => {
     totals = t[0]
-    sigs = new Map(g.map((x) => [x.verifier + x.selector, x]))
-    const names = new Map(n.map((x) => [x.verifier, x]))
-    all = v.map((x) => ({ ...x, ...names.get(x.verifier) }))
-    document.getElementById('scope').textContent = `Blocks ${fmt(totals.first_block)} to ${fmt(totals.last_block)}. Run and query are named in the repository's RUNS.md and analysis/verifiers.sql.`
+    sigs = new Map(s.map((x) => [x.verifier + x.selector, x]))
+    names = new Map(n.map((x) => [x.verifier, x]))
+    all = gs.map((g, i) => ({ ...g, rank: i + 1, name: g.verifiers.length === 1 ? names.get(g.verifiers[0].verifier)?.name ?? '' : '' }))
+    document.getElementById('scope').textContent = `Blocks ${fmt(totals.first_block)} to ${fmt(totals.last_block)}. Run, query and group rules are named in the repository's RUNS.md, analysis/verifiers.sql and analysis/groups.csv.`
     render()
   })
 }
