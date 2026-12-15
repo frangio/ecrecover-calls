@@ -10,6 +10,7 @@
 
   const COLS = [
     { key: 'verifier', label: 'Verifier', get: (v) => v.verifier, html: (v) => addr(v.verifier) },
+    { key: 'name', label: 'Contract name (Sourcify)', get: (v) => v.name, html: (v) => (v.name ? `<span title="${esc(v.fully_qualified_name)}">${esc(v.name)}</span>` : '<span class="muted">—</span>') },
     { key: 'calls', label: 'Calls', num: true, get: (v) => v.calls, html: (v, t) => `${fmt(v.calls)}<span class="bar" style="width:${Math.max(1, pct(v.calls, t.maxCalls) * 0.6)}px"></span>` },
     { key: 'pcalls', label: '% calls', num: true, get: (v) => v.calls, html: (v, t) => pctText(pct(v.calls, t.calls)) },
   ]
@@ -91,10 +92,12 @@
   document.getElementById('q').addEventListener('input', (e) => { state.q = e.target.value.trim(); state.shown = PAGE; render() })
   document.getElementById('more').addEventListener('click', () => { state.shown += PAGE; render() })
 
-  Promise.all([fetch('data/verifiers.json').then((r) => r.json()), fetch('data/totals.json').then((r) => r.json())]).then(([v, t]) => {
+  const load = (f) => fetch(`data/${f}`).then((r) => r.json())
+  Promise.all([load('verifiers.json'), load('totals.json'), load('names.json')]).then(([v, t, n]) => {
     totals = t[0]
+    const names = new Map(n.map((x) => [x.verifier, x]))
     let cum = 0
-    all = v.map((x, i) => ({ ...x, rank: i + 1, cum: (cum += pct(x.calls, totals.calls)) }))
+    all = v.map((x, i) => ({ ...x, ...names.get(x.verifier), rank: i + 1, cum: (cum += pct(x.calls, totals.calls)) }))
     header()
     render()
   })
