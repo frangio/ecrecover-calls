@@ -12,8 +12,7 @@
   const COLS = [
     { key: 'verifier', label: 'Verifier', get: (v) => v.verifier, html: (v) => `<span class="chev">${state.open === v.verifier ? '▾' : '▸'}</span>${addr(v.verifier)}` },
     { key: 'name', label: 'Contract name (Sourcify)', get: (v) => v.name, html: (v) => (v.name ? `<span title="${esc(v.fully_qualified_name)}">${esc(v.name)}</span>` : '<span class="muted">—</span>') },
-    { key: 'calls', label: 'Calls', num: true, get: (v) => v.calls, html: (v, t) => `${fmt(v.calls)}<span class="bar" style="width:${Math.max(1, pct(v.calls, t.maxCalls) * 0.6)}px"></span>` },
-    { key: 'pcalls', label: '% calls', num: true, get: (v) => v.calls, html: (v, t) => pctText(pct(v.calls, t.calls)) },
+    { key: 'calls', label: 'Calls', num: true, get: (v) => v.calls, html: (v, t) => `${fmt(v.calls)} <span class="muted">(${pctText(pct(v.calls, t.calls))})</span><span class="bar" style="width:${Math.max(1, pct(v.calls, t.maxCalls) * 0.6)}px"></span>` },
   ]
 
   const state = { sort: 'calls', desc: true, q: '', shown: PAGE, open: null }
@@ -41,10 +40,10 @@
     return `<span class="muted" title="Not from this verifier's verified code: other contracts' functions with this selector">? ${g.signatures.slice(0, 3).map(esc).join('<br>? ')}${more}</span>`
   }
   function subrows(v) {
-    return `<tr class="sub subhead"><td>Selector</td><td>Signature</td><td class="num">Calls</td><td></td></tr>` +
+    return `<tr class="sub subhead"><td>Selector</td><td>Signature</td><td class="num">Calls</td></tr>` +
       (v.selectors || []).map((s) => `<tr class="sub"><td class="mono">${esc(s.selector || '(empty)')}</td>
         <td class="mono sig">${sigHtml(sigs.get(v.verifier + s.selector))}</td>
-        <td class="num">${fmt(s.calls)} <span class="muted">(${pctText(pct(s.calls, v.calls))})</span></td><td></td></tr>`).join('')
+        <td class="num">${fmt(s.calls)} <span class="muted">(${pctText(pct(s.calls, v.calls))})</span></td></tr>`).join('')
   }
 
   function render() {
