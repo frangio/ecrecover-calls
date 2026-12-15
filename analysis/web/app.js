@@ -15,6 +15,10 @@
   const state = { sort: 'blocks', desc: true, q: '', shown: PAGE, open: new Set() }
   let all = [], totals = {}, sigs = new Map(), names = new Map()
 
+  const nameHtml = (a) => {
+    const n = names.get(a)
+    return n?.name ? `<span title="${esc(n.fully_qualified_name)}">${esc(n.name)}</span>` : '<span class="muted">—</span>'
+  }
   // An address followed by its Sourcify contract name in parentheses, when it has one.
   const addrName = (a) => {
     const n = names.get(a)
@@ -51,16 +55,16 @@
     return `<span class="muted" title="Not from this verifier's verified code: other contracts' functions with this selector">? ${g.signatures.slice(0, 3).map(esc).join('<br>? ')}${more}</span>`
   }
   function selectorRows(v) {
-    return `<tr class="sub lvl2 subhead"><td></td><td>Selector and signature</td><td class="num">Blocks</td></tr>` +
-      (v.selectors || []).map((s) => `<tr class="sub lvl2"><td></td><td class="mono sig"><span class="sel">${esc(s.selector || '(empty)')}</span>${sigHtml(sigs.get(v.verifier + s.selector))}</td>
+    return `<tr class="sub lvl2 subhead"><td></td><td>Selector</td><td>Signature</td><td class="num">Blocks</td></tr>` +
+      (v.selectors || []).map((s) => `<tr class="sub lvl2"><td></td><td class="mono">${esc(s.selector || '(empty)')}</td><td class="mono sig">${sigHtml(sigs.get(v.verifier + s.selector))}</td>
         <td class="num">${blocksHtml(s.blocks, v.blocks)}</td></tr>`).join('')
   }
   function verifierRows(g) {
-    return `<tr class="sub lvl1 subhead"><td></td><td>Verifier</td><td class="num">Blocks</td></tr>` +
+    return `<tr class="sub lvl1 subhead"><td></td><td>Verifier</td><td>Contract name</td><td class="num">Blocks</td></tr>` +
       g.verifiers.map((v) => {
         const key = `v:${g.group}|${v.verifier}`
-        return `<tr class="sub lvl1 toggle ${state.open.has(key) ? 'open' : ''}" data-key="${esc(key)}"><td></td><td class="key">${chev(key)}${addrName(v.verifier)}</td>
-          <td class="num">${blocksHtml(v.blocks, g.blocks)}</td></tr>` +
+        return `<tr class="sub lvl1 toggle ${state.open.has(key) ? 'open' : ''}" data-key="${esc(key)}"><td></td><td class="key">${chev(key)}${addr(v.verifier)}</td>
+          <td>${nameHtml(v.verifier)}</td><td class="num">${blocksHtml(v.blocks, g.blocks)}</td></tr>` +
           (state.open.has(key) ? selectorRows(v) : '')
       }).join('')
   }
@@ -68,10 +72,10 @@
   function render() {
     const r = rows()
     document.getElementById('count').textContent = `${fmt(r.length)} groups`
-    document.getElementById('head').innerHTML = COLS.map((c) => `<th class="${c.num ? 'num' : ''}" data-key="${c.key}" ${state.sort === c.key ? `aria-sort="${state.desc ? 'descending' : 'ascending'}"` : ''}>${c.label}${state.sort === c.key ? (state.desc ? ' ↓' : ' ↑') : ''}</th>`).join('')
+    document.getElementById('head').innerHTML = COLS.map((c) => `<th class="${c.num ? 'num' : ''}" ${c.key === 'group' ? 'colspan="2"' : ''} data-key="${c.key}" ${state.sort === c.key ? `aria-sort="${state.desc ? 'descending' : 'ascending'}"` : ''}>${c.label}${state.sort === c.key ? (state.desc ? ' ↓' : ' ↑') : ''}</th>`).join('')
     document.getElementById('body').innerHTML = r.slice(0, state.shown).map((g) => {
       const key = 'g:' + g.group
-      return `<tr class="row toggle ${state.open.has(key) ? 'open' : ''}" data-key="${esc(key)}">${COLS.map((c) => `<td class="${c.num ? 'num' : ''} ${c.key === 'group' ? 'key' : ''}">${c.html(g)}</td>`).join('')}</tr>` +
+      return `<tr class="row toggle ${state.open.has(key) ? 'open' : ''}" data-key="${esc(key)}">${COLS.map((c) => `<td class="${c.num ? 'num' : ''} ${c.key === 'group' ? 'key' : ''}" ${c.key === 'group' ? 'colspan="2"' : ''}>${c.html(g)}</td>`).join('')}</tr>` +
         (state.open.has(key) ? verifierRows(g) : '')
     }).join('')
     const more = document.getElementById('more')
