@@ -27,7 +27,7 @@
   @media (hover: hover) { tbody tr.row:hover { background: var(--hover); } }
   tr.open { background: var(--hover); }
   .chev { display: inline-block; width: 14px; color: var(--muted); }
-  td.key { white-space: nowrap; }
+  td.key { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   tr.toggle { cursor: pointer; }
   tr.sub td { font-size: 12px; padding-top: 2px; padding-bottom: 2px; }
   tr.lvl1 td:nth-child(2) { padding-left: 22px; }
@@ -55,7 +55,7 @@
 </div>
 <div class="wrap">
 <table>
-  <colgroup><col style="width: 56px"><col style="width: 200px"><col><col><col style="width: 170px"></colgroup>
+  <colgroup><col style="width: 5%"><col style="width: 15%"><col style="width: 30%"><col style="width: 32%"><col style="width: 18%"></colgroup>
   <thead><tr id="head"></tr></thead>
   <tbody id="body"></tbody>
 </table>
