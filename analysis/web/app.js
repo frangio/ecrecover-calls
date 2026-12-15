@@ -62,7 +62,7 @@
         <td class="num">${blocksHtml(s.blocks, v.blocks)}</td></tr>`).join('')
   }
   function verifierRows(g) {
-    return `<tr class="sub lvl1 subhead"><td></td><td>Verifier</td><td>Contract name</td><td>Labels (eth-labels)</td><td class="num">Blocks</td></tr>` +
+    return `<tr class="sub lvl1 subhead"><td></td><td>Verifier</td><td>Contract name</td><td>Etherscan Labels</td><td class="num">Blocks</td></tr>` +
       g.verifiers.map((v) => {
         const key = `v:${g.group}|${v.verifier}`
         return `<tr class="sub lvl1 toggle ${state.open.has(key) ? 'open' : ''}" data-key="${esc(key)}"><td></td><td class="key">${chev(key)}${addr(v.verifier)}</td>
