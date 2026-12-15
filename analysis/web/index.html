@@ -24,8 +24,9 @@
   tbody tr.row { cursor: pointer; }
   @media (hover: hover) { tbody tr.row:hover { background: var(--hover); } }
   tr.open { background: var(--hover); }
-  tr.sub td { font-size: 12px; padding-top: 2px; padding-bottom: 2px; }
-  tr.sub td:first-child { padding-left: 24px; }
+  tr.sub td { font-size: 12px; padding-top: 2px; padding-bottom: 2px; background: var(--hover); }
+  tr.sub td:first-child { padding-left: 24px; box-shadow: inset 3px 0 var(--accent); }
+  tr.subhead td { color: var(--muted); padding-top: 6px; }
   tr.sub td.sig { white-space: normal; word-break: break-all; }
   .bar { display: inline-block; height: 6px; background: var(--accent); border-radius: 3px; vertical-align: middle; margin-left: 6px; }
   a { color: var(--accent); text-decoration: none; }

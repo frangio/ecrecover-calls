@@ -41,9 +41,10 @@
     return `<span class="muted" title="Not from this verifier's verified code: other contracts' functions with this selector">? ${g.signatures.slice(0, 3).map(esc).join('<br>? ')}${more}</span>`
   }
   function subrows(v) {
-    return (v.selectors || []).map((s) => `<tr class="sub"><td class="mono">↳ ${esc(s.selector || '(empty)')}</td>
+    return `<tr class="sub subhead"><td>Selector</td><td>Signature</td><td class="num">Calls</td><td class="num">% of verifier</td></tr>` +
+      (v.selectors || []).map((s) => `<tr class="sub"><td class="mono">${esc(s.selector || '(empty)')}</td>
         <td class="mono sig">${sigHtml(sigs.get(v.verifier + s.selector))}</td>
-        <td class="num">${fmt(s.calls)}</td><td class="num muted">${pctText(pct(s.calls, v.calls))} of verifier</td></tr>`).join('')
+        <td class="num">${fmt(s.calls)}</td><td class="num">${pctText(pct(s.calls, v.calls))}</td></tr>`).join('')
   }
 
   function render() {
