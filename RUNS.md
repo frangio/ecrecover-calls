@@ -2,6 +2,18 @@
 
 Each run lists the collector commit its binary was built from, the exact command, and where the output is. All runs use the reth archive snapshot at block 26,622,392 (see `infra/provision.sh`) on the AWS i4i.4xlarge described in the README.
 
+## full: the whole chain, newest first
+
+- Blocks 1 to 26,622,392 in 50,000-block ranges cut back from the head, run from newest to oldest so recent data arrives first. The oldest range, blocks 1 to 22,392, is shorter.
+- Collector: `51b69f8`, the same binary as `recent2`. Its 20 ranges were hard-linked into the output root before the start, so they are reused, not re-executed.
+- Output: `/data/out/full/` on the instance. Started 2026-12-15 02:34 UTC as the systemd unit `collect-full`, logging to `/data/collect-full.log`. While it runs, finished ranges form a contiguous span ending at the head.
+- Command:
+
+  ```sh
+  NEWEST_FIRST=1 run_ranges.sh /data/bin/ecrecover-collector-51b69f8 /data/reth /data/out/full 1 26622392 50000 \
+    --num-tasks 48 --blocks-per-chunk 250
+  ```
+
 ## recent2: the last 1,000,000 blocks, with logs
 
 - Blocks 25,622,393 to 26,622,392, in 50,000-block ranges, like `recent`, with the `logs` table added.
