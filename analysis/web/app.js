@@ -67,12 +67,6 @@
       ['Calls to 0x01', fmt(totals.calls)], ['Transactions', fmt(totals.txs)], ['Verifiers', fmt(totals.verifiers)],
       ['Distinct signers', fmt(totals.signers)], ['Top 10 verifiers', `${top(10)} of calls`], ['Top 100 verifiers', `${top(100)} of calls`],
     ].map(([k, v]) => `<div class="muted small">${k}<span style="color:var(--fg)">${v}</span></div>`).join('')
-    const pts = all.map((v) => ({ rank: v.rank, cum: v.cum }))
-    document.getElementById('concentration').append(Plot.plot({
-      height: 200, marginLeft: 50, width: Math.min(720, document.body.clientWidth - 48),
-      x: { type: 'log', label: 'verifiers, ranked by calls', grid: true }, y: { label: 'cumulative % of calls', domain: [0, 100], grid: true },
-      marks: [Plot.line(pts, { x: 'rank', y: 'cum', stroke: 'currentColor' }), Plot.ruleY([0]), Plot.tip(pts, Plot.pointerX({ x: 'rank', y: 'cum', title: (d) => `top ${fmt(d.rank)}: ${pctText(d.cum)} of calls` }))],
-    }))
   }
 
   document.getElementById('head').addEventListener('click', (e) => {
