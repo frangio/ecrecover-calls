@@ -15,17 +15,16 @@
   const state = { sort: 'blocks', desc: true, q: '', shown: PAGE, open: new Set() }
   let all = [], totals = {}, sigs = new Map(), names = new Map()
 
-  const nameHtml = (v) => {
-    const n = names.get(v)
-    return n?.name ? `<span title="${esc(n.fully_qualified_name)}">${esc(n.name)}</span>` : '<span class="muted">—</span>'
+  // An address followed by its Sourcify contract name in parentheses, when it has one.
+  const addrName = (a) => {
+    const n = names.get(a)
+    return addr(a) + (n?.name ? ` <span class="muted" title="${esc(n.fully_qualified_name)}">(${esc(n.name)})</span>` : '')
   }
   const chev = (key) => `<span class="chev">${state.open.has(key) ? '▾' : '▸'}</span>`
 
   const COLS = [
     { key: 'rank', label: 'Rank', num: true, get: (g) => g.rank, html: (g) => fmt(g.rank) },
-    { key: 'group', label: 'Group', get: (g) => g.group, html: (g) => chev('g:' + g.group) + (isAddr(g.group) ? addr(g.group) : esc(g.group)) },
-    { key: 'name', label: 'Contract name', get: (g) => g.name,
-      html: (g) => (g.verifiers.length === 1 ? nameHtml(g.verifiers[0].verifier) : `<span class="muted">${g.verifiers.length} verifiers</span>`) },
+    { key: 'group', label: 'Group', get: (g) => g.group, html: (g) => chev('g:' + g.group) + (isAddr(g.group) ? addrName(g.group) : esc(g.group)) },
     { key: 'blocks', label: 'Blocks', num: true, get: (g) => g.blocks, html: (g) => blocksHtml(g.blocks, totals.blocks) },
   ]
 
@@ -52,16 +51,16 @@
     return `<span class="muted" title="Not from this verifier's verified code: other contracts' functions with this selector">? ${g.signatures.slice(0, 3).map(esc).join('<br>? ')}${more}</span>`
   }
   function selectorRows(v) {
-    return `<tr class="sub lvl2 subhead"><td></td><td>Selector</td><td>Signature</td><td class="num">Blocks</td></tr>` +
-      (v.selectors || []).map((s) => `<tr class="sub lvl2"><td></td><td class="mono">${esc(s.selector || '(empty)')}</td>
-        <td class="mono sig">${sigHtml(sigs.get(v.verifier + s.selector))}</td><td class="num">${blocksHtml(s.blocks, v.blocks)}</td></tr>`).join('')
+    return `<tr class="sub lvl2 subhead"><td></td><td>Selector and signature</td><td class="num">Blocks</td></tr>` +
+      (v.selectors || []).map((s) => `<tr class="sub lvl2"><td></td><td class="mono sig"><span class="sel">${esc(s.selector || '(empty)')}</span>${sigHtml(sigs.get(v.verifier + s.selector))}</td>
+        <td class="num">${blocksHtml(s.blocks, v.blocks)}</td></tr>`).join('')
   }
   function verifierRows(g) {
-    return `<tr class="sub lvl1 subhead"><td></td><td>Verifier</td><td>Contract name</td><td class="num">Blocks</td></tr>` +
+    return `<tr class="sub lvl1 subhead"><td></td><td>Verifier</td><td class="num">Blocks</td></tr>` +
       g.verifiers.map((v) => {
         const key = `v:${g.group}|${v.verifier}`
-        return `<tr class="sub lvl1 toggle ${state.open.has(key) ? 'open' : ''}" data-key="${esc(key)}"><td></td><td class="key">${chev(key)}${addr(v.verifier)}</td>
-          <td>${nameHtml(v.verifier)}</td><td class="num">${blocksHtml(v.blocks, g.blocks)}</td></tr>` +
+        return `<tr class="sub lvl1 toggle ${state.open.has(key) ? 'open' : ''}" data-key="${esc(key)}"><td></td><td class="key">${chev(key)}${addrName(v.verifier)}</td>
+          <td class="num">${blocksHtml(v.blocks, g.blocks)}</td></tr>` +
           (state.open.has(key) ? selectorRows(v) : '')
       }).join('')
   }
@@ -83,7 +82,7 @@
   document.getElementById('head').addEventListener('click', (e) => {
     const k = e.target.closest('th')?.dataset.key
     if (!k) return
-    state.desc = state.sort === k ? !state.desc : !['group', 'name', 'rank'].includes(k)
+    state.desc = state.sort === k ? !state.desc : !['group', 'rank'].includes(k)
     state.sort = k
     render()
   })
@@ -102,7 +101,7 @@
     totals = t[0]
     sigs = new Map(s.map((x) => [x.verifier + x.selector, x]))
     names = new Map(n.map((x) => [x.verifier, x]))
-    all = gs.map((g, i) => ({ ...g, rank: i + 1, name: g.verifiers.length === 1 ? names.get(g.verifiers[0].verifier)?.name ?? '' : '' }))
+    all = gs.map((g, i) => ({ ...g, rank: i + 1 }))
     document.getElementById('scope').textContent = `Blocks ${fmt(totals.first_block)} to ${fmt(totals.last_block)}. Run, query and group rules are named in the repository's RUNS.md, analysis/verifiers.sql and analysis/groups.csv.`
     render()
   })
