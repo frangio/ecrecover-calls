@@ -12,10 +12,10 @@
   const COLS = [
     { key: 'verifier', label: 'Verifier', get: (v) => v.verifier, html: (v) => `<span class="chev">${state.open === v.verifier ? '▾' : '▸'}</span>${addr(v.verifier)}` },
     { key: 'name', label: 'Contract name (Sourcify)', get: (v) => v.name, html: (v) => (v.name ? `<span title="${esc(v.fully_qualified_name)}">${esc(v.name)}</span>` : '<span class="muted">—</span>') },
-    { key: 'calls', label: 'Calls', num: true, get: (v) => v.calls, html: (v, t) => `${fmt(v.calls)} <span class="muted">(${pctText(pct(v.calls, t.calls))})</span><span class="bar" style="width:${Math.max(1, pct(v.calls, t.maxCalls) * 0.6)}px"></span>` },
+    { key: 'blocks', label: 'Blocks', num: true, get: (v) => v.blocks, html: (v, t) => `${fmt(v.blocks)} <span class="muted">(${pctText(pct(v.blocks, t.blocks))})</span><span class="bar" style="width:${Math.max(1, pct(v.blocks, t.maxBlocks) * 0.6)}px"></span>` },
   ]
 
-  const state = { sort: 'calls', desc: true, q: '', shown: PAGE, open: null }
+  const state = { sort: 'blocks', desc: true, q: '', shown: PAGE, open: null }
   let all = [], totals = {}, sigs = new Map()
 
   function rows() {
@@ -40,18 +40,17 @@
     return `<span class="muted" title="Not from this verifier's verified code: other contracts' functions with this selector">? ${g.signatures.slice(0, 3).map(esc).join('<br>? ')}${more}</span>`
   }
   function subrows(v) {
-    return `<tr class="sub subhead"><td>Selector</td><td>Signature</td><td class="num">Calls</td></tr>` +
+    return `<tr class="sub subhead"><td>Selector</td><td>Signature</td><td class="num">Blocks</td></tr>` +
       (v.selectors || []).map((s) => `<tr class="sub"><td class="mono">${esc(s.selector || '(empty)')}</td>
         <td class="mono sig">${sigHtml(sigs.get(v.verifier + s.selector))}</td>
-        <td class="num">${fmt(s.calls)} <span class="muted">(${pctText(pct(s.calls, v.calls))})</span></td></tr>`).join('')
+        <td class="num">${fmt(s.blocks)} <span class="muted">(${pctText(pct(s.blocks, v.blocks))})</span></td></tr>`).join('')
   }
 
   function render() {
     const r = rows()
-    const calls = r.reduce((n, v) => n + v.calls, 0)
-    document.getElementById('count').textContent = `${fmt(r.length)} verifiers, ${fmt(calls)} calls (${pctText(pct(calls, totals.calls))})`
+    document.getElementById('count').textContent = `${fmt(r.length)} verifiers`
     document.getElementById('head').innerHTML = COLS.map((c) => `<th class="${c.num ? 'num' : ''}" data-key="${c.key}" ${state.sort === c.key ? `aria-sort="${state.desc ? 'descending' : 'ascending'}"` : ''}>${c.label}${state.sort === c.key ? (state.desc ? ' ↓' : ' ↑') : ''}</th>`).join('')
-    const t = { calls: totals.calls, maxCalls: all[0]?.calls || 1 }
+    const t = { blocks: totals.blocks, maxBlocks: all[0]?.blocks || 1 }
     document.getElementById('body').innerHTML = r.slice(0, state.shown).map((v) =>
       `<tr class="row ${state.open === v.verifier ? 'open' : ''}" data-v="${esc(v.verifier)}">${COLS.map((c) => `<td class="${c.num ? 'num' : ''}">${c.html(v, t)}</td>`).join('')}</tr>` +
       (state.open === v.verifier ? subrows(v) : '')).join('')
