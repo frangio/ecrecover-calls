@@ -1,4 +1,5 @@
-// Renders data/verifiers.json and data/totals.json, written by analysis/verifiers.sql.
+// Renders data/verifiers.json and data/totals.json, written by analysis/verifiers.sql, and
+// data/names.json and data/signatures.json, written by analysis/sourcify_names.sql.
 {
   const PAGE = 200
   const fmt = d3.format(',')
@@ -16,12 +17,12 @@
   ]
 
   const state = { sort: 'calls', desc: true, q: '', shown: PAGE, open: null }
-  let all = [], totals = {}
+  let all = [], totals = {}, sigs = new Map()
 
   function rows() {
     const q = state.q.toLowerCase()
     let r = all.filter((v) =>
-      (!q || v.verifier.includes(q) || v.top_selectors?.some((s) => s.selector?.includes(q)) || v.top_tx_to?.some((t) => t.tx_to?.includes(q))))
+      (!q || v.verifier.includes(q) || v.selectors?.some((s) => s.selector?.includes(q)) || v.top_tx_to?.some((t) => t.tx_to?.includes(q))))
     const col = COLS.find((c) => c.key === state.sort)
     r = r.slice().sort((a, b) => {
       const x = col.get(a), y = col.get(b)
@@ -37,10 +38,26 @@
       <div><div class="muted small">Verifier</div><div class="mono">${addr(v.verifier)} <span class="muted">${esc(v.verifier)}</span></div>
         <div class="muted small" style="margin-top:8px">Blocks</div><div>${fmt(v.first_block)} to ${fmt(v.last_block)}</div>
         <div class="muted small" style="margin-top:8px">Recoveries</div><div>${fmt(v.recoveries)} of ${fmt(v.calls)} calls; ${pctText(pct(v.cold, v.recoveries))} with a cold signer; signer is the calling context in ${pctText(pct(v.signer_is_context, v.recoveries))}</div></div>
-      <div><div class="muted small">Selectors of the calling frame</div>${list(v.top_selectors, 'selector', (s) => `<span class="mono">${esc(s)}</span>`)}
-        <div class="muted small" style="margin-top:8px">Transaction targets</div>${list(v.top_tx_to, 'tx_to', addr)}</div>
+      <div><div class="muted small">Transaction targets</div>${list(v.top_tx_to, 'tx_to', addr)}</div>
       <div><div class="muted small">Calls per ${fmt(Math.round((totals.last_block - totals.first_block + 1) / 20))} blocks</div><div class="trend-chart"></div></div>
     </div></td></tr>`
+  }
+
+  // One sub-row per selector of the calling frame. Its signature comes from the verifier's own
+  // verified ABI when it has one; otherwise it lists other Sourcify functions with that selector,
+  // which can be unrelated collisions, so they are marked and capped.
+  function sigHtml(g) {
+    if (!g) return '<span class="muted">—</span>'
+    if (g.from_abi) return g.signatures.map(esc).join('<br>')
+    const more = g.signatures.length > 3 ? `<br>+${g.signatures.length - 3} more` : ''
+    return `<span class="muted" title="Not from this verifier's verified ABI: other contracts' functions with this selector">? ${g.signatures.slice(0, 3).map(esc).join('<br>? ')}${more}</span>`
+  }
+  function subrows(v) {
+    return (v.selectors || []).map((s) => {
+      return `<tr class="sub"><td class="mono">↳ ${esc(s.selector || '(empty)')}</td>
+        <td class="mono sig">${sigHtml(sigs.get(v.verifier + s.selector))}</td>
+        <td class="num">${fmt(s.calls)}</td><td class="num muted">${pctText(pct(s.calls, v.calls))} of verifier</td></tr>`
+    }).join('')
   }
 
   function render() {
@@ -50,7 +67,7 @@
     const t = { calls: totals.calls, txs: totals.txs, maxCalls: all[0]?.calls || 1 }
     document.getElementById('body').innerHTML = r.slice(0, state.shown).map((v) =>
       `<tr class="row ${state.open === v.verifier ? 'open' : ''}" data-v="${esc(v.verifier)}">${COLS.map((c) => `<td class="${c.num ? 'num' : ''} ${c.cls || ''}">${c.html ? c.html(v, t) : esc(c.get(v))}</td>`).join('')}</tr>` +
-      (state.open === v.verifier ? detail(v) : '')).join('')
+      (state.open === v.verifier ? subrows(v) + detail(v) : '')).join('')
     const open = r.find((v) => v.verifier === state.open)
     const chart = document.querySelector('.trend-chart')
     if (open && chart) chart.append(Plot.plot({ height: 140, width: 300, marginLeft: 50, x: { label: 'bucket' }, y: { label: 'calls', grid: true },
@@ -86,8 +103,9 @@
   document.getElementById('q').addEventListener('input', (e) => { state.q = e.target.value.trim(); state.shown = PAGE; render() })
   document.getElementById('more').addEventListener('click', () => { state.shown += PAGE; render() })
 
-  const load = (f) => fetch(`data/${f}`).then((r) => r.json())
-  Promise.all([load('verifiers.json'), load('totals.json'), load('names.json')]).then(([v, t, n]) => {
+  const load = (f) => fetch(`data/${f}`, { cache: 'no-cache' }).then((r) => r.json())
+  Promise.all([load('verifiers.json'), load('totals.json'), load('names.json'), load('signatures.json')]).then(([v, t, n, g]) => {
+    sigs = new Map(g.map((x) => [x.verifier + x.selector, x]))
     totals = t[0]
     const names = new Map(n.map((x) => [x.verifier, x]))
     let cum = 0

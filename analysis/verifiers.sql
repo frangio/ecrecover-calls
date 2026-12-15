@@ -42,7 +42,7 @@ WITH r AS (SELECT min(block_number) AS lo, max(block_number) - min(block_number)
 SELECT verifier, least(19, ((block_number - lo) * 20) // span) AS bucket, count(*) AS n
 FROM c, r GROUP BY ALL;
 
--- Top selectors of the calling frame, and top transaction targets.
+-- Selectors of the calling frame (all of them), and top transaction targets.
 CREATE TEMP TABLE s AS
 SELECT c.verifier, substr(f.input, 1, 10) AS selector, count(*) AS n
 FROM c JOIN (SELECT block_number, tx_index, frame_seq, input FROM frames) f
@@ -54,7 +54,7 @@ CREATE TEMP TABLE out AS
 SELECT v.*,
        (SELECT list(coalesce(n, 0) ORDER BY k.bucket) FROM (SELECT range AS bucket FROM range(20)) k
           LEFT JOIN b ON b.verifier = v.verifier AND b.bucket = k.bucket) AS trend,
-       (SELECT list({'selector': selector, 'calls': n} ORDER BY n DESC)[1:3] FROM s WHERE s.verifier = v.verifier) AS top_selectors,
+       (SELECT list({'selector': selector, 'calls': n} ORDER BY n DESC) FROM s WHERE s.verifier = v.verifier) AS selectors,
        (SELECT list({'tx_to': tx_to, 'calls': n} ORDER BY n DESC)[1:3] FROM t WHERE t.verifier = v.verifier) AS top_tx_to
 FROM v;
 
