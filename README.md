@@ -81,6 +81,8 @@ We used an AWS i4i.4xlarge (16 vCPU, 128 GB RAM, 3.4 TB instance-store NVMe) wit
 
 ## Exploring the data
 
+`analysis/to_parquet.sh` copies a run's finished ranges to Parquet, newest first, adding `frames.selector`, `frames.input_len` and `logs.topic0` so queries can skip the calldata and topic strings. Rerun it as ranges finish; it converts only new ones. `analysis/ddb.sh` opens either form, and gives TSV runs the same derived columns. Queries are about 20 times faster on Parquet.
+
 `analysis/verifiers.sql` groups the calls of a run by verifier, the code address of the frame that called `0x01`, and writes `verifiers.json` and `totals.json`. `analysis/sourcify_names.sql` names each verifier from Sourcify's export (`infra/fetch_sourcify.sh`) and each selector of its calling frames from its verified ABI, writing `names.json` and `signatures.json`. `analysis/method_ids.py` then recompiles the verified Solidity verifiers that have a selector their ABI doesn't name, with their exact solc version and settings, and adds those names: the ABI misses or misnames external library functions. `analysis/web/` is a static page over those four files: a ranked, sortable table of verifiers with their contract name and the number of blocks in which they call `0x01`, with that number's share of all blocks in the range. Clicking a verifier opens one sub-row per selector of the calling frame, with its signature and blocks.
 
 ```sh

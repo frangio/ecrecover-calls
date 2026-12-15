@@ -14,6 +14,10 @@ Each run lists the collector commit its binary was built from, the exact command
     --num-tasks 48 --blocks-per-chunk 250
   ```
 
+## full-pq: Parquet copy of full
+
+- `/data/out/full-pq/` on the instance, written by `analysis/to_parquet.sh /data/out/full /data/out/full-pq`, newest range first. Each range's `DONE` is the original plus the converter's sha256. Started 2026-12-15 13:25 UTC as the systemd unit `parquet-full`, logging to `/data/parquet-full.log`; it reruns the converter every 5 minutes until `collect-full` stops, then once more.
+
 ## recent2: the last 1,000,000 blocks, with logs
 
 - Blocks 25,622,393 to 26,622,392, in 50,000-block ranges, like `recent`, with the `logs` table added.

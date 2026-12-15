@@ -15,8 +15,8 @@ SELECT block_number, tx_index, parent_seq, coalesce(code_address, '(none)') AS v
 FROM calls;
 
 CREATE TEMP TABLE s AS
-SELECT c.verifier, substr(f.input, 1, 10) AS selector, count(DISTINCT c.block_number) AS n
-FROM c JOIN (SELECT block_number, tx_index, frame_seq, input FROM frames) f
+SELECT c.verifier, f.selector, count(DISTINCT c.block_number) AS n
+FROM c JOIN (SELECT block_number, tx_index, frame_seq, selector FROM frames) f
   ON f.block_number = c.block_number AND f.tx_index = c.tx_index AND f.frame_seq = c.parent_seq
 GROUP BY ALL;
 
