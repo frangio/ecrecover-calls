@@ -81,14 +81,16 @@ We used an AWS i4i.4xlarge (16 vCPU, 128 GB RAM, 3.4 TB instance-store NVMe) wit
 
 ## Exploring the data
 
-`analysis/verifiers.sql` groups the calls of a run by verifier, the code address of the frame that called `0x01`, and writes `verifiers.json` and `totals.json`. `analysis/web/` is a static page over those two files: a ranked, sortable table with each verifier's calls, transactions, signers, gas forwarded, selectors of the calling frame and transaction targets.
+`analysis/verifiers.sql` groups the calls of a run by verifier, the code address of the frame that called `0x01`, and writes `verifiers.json` and `totals.json`. `analysis/sourcify_names.sql` names each verifier from Sourcify's export (`infra/fetch_sourcify.sh`) and each selector of its calling frames from its verified ABI, writing `names.json` and `signatures.json`. `analysis/method_ids.py` then recompiles the verified Solidity verifiers that have a selector their ABI doesn't name, with their exact solc version and settings, and adds those names: the ABI misses or misnames external library functions. `analysis/web/` is a static page over those four files: a ranked, sortable table of verifiers with their contract name, calls and share of calls. Clicking a verifier opens one sub-row per selector of the calling frame, with its signature and calls.
 
 ```sh
 # on the collection machine
 mkdir -p /data/out/analysis/verifiers-recent
 VERIFIERS_OUT=/data/out/analysis/verifiers-recent analysis/ddb.sh /data/out/recent < analysis/verifiers.sql
+VERIFIERS_OUT=/data/out/analysis/verifiers-recent SOURCIFY=/data/sourcify duckdb < analysis/sourcify_names.sql
+python3 -I analysis/method_ids.py /data/out/analysis/verifiers-recent
 # where the page is served
-cd analysis/web && npm install
+cd analysis/web
 ./fetch_data.sh ubuntu@<host> /data/out/analysis/verifiers-recent
 python3 -m http.server 8000
 ```

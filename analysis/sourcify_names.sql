@@ -4,8 +4,8 @@
 -- Also looks up the text signature of every calling-frame selector in Sourcify's signature table,
 -- which holds the functions of all verified contracts. A selector can match more than one
 -- signature; all of them are kept.
--- Reads $VERIFIERS_OUT/verifiers.json and $SOURCIFY/v2, writes $VERIFIERS_OUT/names.json and
--- $VERIFIERS_OUT/signatures.json.
+-- Reads $VERIFIERS_OUT/verifiers.json and $SOURCIFY/v2, writes $VERIFIERS_OUT/names.json,
+-- $VERIFIERS_OUT/signatures.json and $VERIFIERS_OUT/recompile.jsonl (see the end of this file).
 -- Run with: VERIFIERS_OUT=... SOURCIFY=/data/sourcify duckdb < analysis/sourcify_names.sql
 -- Leave most cores to a running collection.
 .bail on
@@ -77,3 +77,19 @@ COPY (
   FROM (SELECT *, true AS from_abi FROM own UNION ALL SELECT *, false FROM anyfn)
   GROUP BY verifier, selector, from_abi
 ) TO (getvariable('dir') || '/signatures.json') (FORMAT json, ARRAY true);
+
+-- Solidity verifiers with a selector their ABI doesn't name, for analysis/method_ids.py to
+-- recompile. The ABI omits library functions that take non-ABI types such as storage references,
+-- and a library selector hashes struct names rather than ABI tuples, so the ABI can't name those.
+COPY (
+  SELECT b.verifier, b.fully_qualified_name, c.version,
+         to_json({'language': 'Solidity', 'settings': c.compiler_settings::json,
+                  'sources': (SELECT json_group_object(cs.path, json_object('content', src.content))
+                              FROM read_parquet(getvariable('src') || 'compiled_contracts_sources/*.parquet') cs
+                              JOIN read_parquet(getvariable('src') || 'sources/*.parquet') src ON src.source_hash = cs.source_hash
+                              WHERE cs.compilation_id = c.id)}) AS input
+  FROM best b JOIN read_parquet(getvariable('src') || 'compiled_contracts/*.parquet') c ON c.id = b.compilation_id
+  WHERE lower(c.language) = 'solidity'
+    AND EXISTS (SELECT 1 FROM vs WHERE vs.verifier = b.verifier
+                  AND NOT EXISTS (SELECT 1 FROM own o WHERE o.verifier = vs.verifier AND o.selector = vs.selector))
+) TO (getvariable('dir') || '/recompile.jsonl') (FORMAT json);
