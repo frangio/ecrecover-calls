@@ -10,7 +10,7 @@
   const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;')
 
   const COLS = [
-    { key: 'verifier', label: 'Verifier', get: (v) => v.verifier, html: (v) => addr(v.verifier) },
+    { key: 'verifier', label: 'Verifier', get: (v) => v.verifier, html: (v) => `<span class="chev">${state.open === v.verifier ? '▾' : '▸'}</span>${addr(v.verifier)}` },
     { key: 'name', label: 'Contract name (Sourcify)', get: (v) => v.name, html: (v) => (v.name ? `<span title="${esc(v.fully_qualified_name)}">${esc(v.name)}</span>` : '<span class="muted">—</span>') },
     { key: 'calls', label: 'Calls', num: true, get: (v) => v.calls, html: (v, t) => `${fmt(v.calls)}<span class="bar" style="width:${Math.max(1, pct(v.calls, t.maxCalls) * 0.6)}px"></span>` },
     { key: 'pcalls', label: '% calls', num: true, get: (v) => v.calls, html: (v, t) => pctText(pct(v.calls, t.calls)) },
