@@ -15,7 +15,9 @@
   .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .controls { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin: 16px 0 8px; }
   input[type=search] { font: inherit; padding: 4px 8px; border: 1px solid var(--border); border-radius: 6px; background: transparent; color: inherit; width: 280px; max-width: 100%; }
-  table { border-collapse: collapse; width: 100%; }
+  /* Fixed column widths, so expanding a row doesn't move the columns. */
+  table { border-collapse: collapse; width: 100%; table-layout: fixed; }
+  td { overflow-wrap: anywhere; }
   .mono { white-space: nowrap; }
   th, td { padding: 4px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
   th { font-weight: 500; color: var(--muted); text-align: left; cursor: pointer; user-select: none; white-space: nowrap; position: sticky; top: 0; background: Canvas; }
@@ -53,6 +55,7 @@
 </div>
 <div class="wrap">
 <table>
+  <colgroup><col style="width: 5%"><col style="width: 17%"><col style="width: 30%"><col style="width: 32%"><col style="width: 16%"></colgroup>
   <thead><tr id="head"></tr></thead>
   <tbody id="body"></tbody>
 </table>
