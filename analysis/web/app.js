@@ -2,7 +2,7 @@
 // data/names.json and data/signatures.json, written by analysis/sourcify_names.sql.
 {
   const PAGE = 200
-  const fmt = d3.format(',')
+  const fmt = (n) => n.toLocaleString('en-US')
   const pct = (n, d) => (d ? (100 * n) / d : 0)
   const pctText = (v) => (v >= 10 ? v.toFixed(0) : v >= 0.1 ? v.toFixed(1) : v > 0 ? '<0.1' : '0') + '%'
   const short = (a) => (a && a.startsWith('0x') ? a.slice(0, 8) + '…' + a.slice(-4) : a || '')
@@ -21,8 +21,7 @@
 
   function rows() {
     const q = state.q.toLowerCase()
-    let r = all.filter((v) =>
-      (!q || v.verifier.includes(q) || v.selectors?.some((s) => s.selector?.includes(q)) || v.top_tx_to?.some((t) => t.tx_to?.includes(q))))
+    let r = all.filter((v) => !q || v.verifier.includes(q) || v.selectors?.some((s) => s.selector?.includes(q)))
     const col = COLS.find((c) => c.key === state.sort)
     r = r.slice().sort((a, b) => {
       const x = col.get(a), y = col.get(b)
@@ -32,58 +31,33 @@
     return r
   }
 
-  function detail(v) {
-    const list = (items, k, render) => (items || []).map((t) => `<div>${render(t[k])} <span class="muted">${fmt(t.calls)} calls, ${pctText(pct(t.calls, v.calls))}</span></div>`).join('')
-    return `<tr class="detail"><td colspan="${COLS.length}"><div class="detail-grid">
-      <div><div class="muted small">Verifier</div><div class="mono">${addr(v.verifier)} <span class="muted">${esc(v.verifier)}</span></div>
-        <div class="muted small" style="margin-top:8px">Blocks</div><div>${fmt(v.first_block)} to ${fmt(v.last_block)}</div>
-        <div class="muted small" style="margin-top:8px">Recoveries</div><div>${fmt(v.recoveries)} of ${fmt(v.calls)} calls; ${pctText(pct(v.cold, v.recoveries))} with a cold signer; signer is the calling context in ${pctText(pct(v.signer_is_context, v.recoveries))}</div></div>
-      <div><div class="muted small">Transaction targets</div>${list(v.top_tx_to, 'tx_to', addr)}</div>
-      <div><div class="muted small">Calls per ${fmt(Math.round((totals.last_block - totals.first_block + 1) / 20))} blocks</div><div class="trend-chart"></div></div>
-    </div></td></tr>`
-  }
-
   // One sub-row per selector of the calling frame. Its signature comes from the verifier's own
-  // verified ABI when it has one; otherwise it lists other Sourcify functions with that selector,
-  // which can be unrelated collisions, so they are marked and capped.
+  // verified code when it has one (its ABI, or recompiling it); otherwise it lists other Sourcify
+  // functions with that selector, which can be unrelated collisions, so they are marked and capped.
   function sigHtml(g) {
     if (!g) return '<span class="muted">—</span>'
     if (g.from_abi) return g.signatures.map(esc).join('<br>')
     const more = g.signatures.length > 3 ? `<br>+${g.signatures.length - 3} more` : ''
-    return `<span class="muted" title="Not from this verifier's verified ABI: other contracts' functions with this selector">? ${g.signatures.slice(0, 3).map(esc).join('<br>? ')}${more}</span>`
+    return `<span class="muted" title="Not from this verifier's verified code: other contracts' functions with this selector">? ${g.signatures.slice(0, 3).map(esc).join('<br>? ')}${more}</span>`
   }
   function subrows(v) {
-    return (v.selectors || []).map((s) => {
-      return `<tr class="sub"><td class="mono">↳ ${esc(s.selector || '(empty)')}</td>
+    return (v.selectors || []).map((s) => `<tr class="sub"><td class="mono">↳ ${esc(s.selector || '(empty)')}</td>
         <td class="mono sig">${sigHtml(sigs.get(v.verifier + s.selector))}</td>
-        <td class="num">${fmt(s.calls)}</td><td class="num muted">${pctText(pct(s.calls, v.calls))} of verifier</td></tr>`
-    }).join('')
+        <td class="num">${fmt(s.calls)}</td><td class="num muted">${pctText(pct(s.calls, v.calls))} of verifier</td></tr>`).join('')
   }
 
   function render() {
     const r = rows()
-    document.getElementById('count').textContent = `${fmt(r.length)} verifiers, ${fmt(d3.sum(r, (v) => v.calls))} calls (${pctText(pct(d3.sum(r, (v) => v.calls), totals.calls))})`
+    const calls = r.reduce((n, v) => n + v.calls, 0)
+    document.getElementById('count').textContent = `${fmt(r.length)} verifiers, ${fmt(calls)} calls (${pctText(pct(calls, totals.calls))})`
     document.getElementById('head').innerHTML = COLS.map((c) => `<th class="${c.num ? 'num' : ''}" data-key="${c.key}" ${state.sort === c.key ? `aria-sort="${state.desc ? 'descending' : 'ascending'}"` : ''}>${c.label}${state.sort === c.key ? (state.desc ? ' ↓' : ' ↑') : ''}</th>`).join('')
-    const t = { calls: totals.calls, txs: totals.txs, maxCalls: all[0]?.calls || 1 }
+    const t = { calls: totals.calls, maxCalls: all[0]?.calls || 1 }
     document.getElementById('body').innerHTML = r.slice(0, state.shown).map((v) =>
-      `<tr class="row ${state.open === v.verifier ? 'open' : ''}" data-v="${esc(v.verifier)}">${COLS.map((c) => `<td class="${c.num ? 'num' : ''} ${c.cls || ''}">${c.html ? c.html(v, t) : esc(c.get(v))}</td>`).join('')}</tr>` +
-      (state.open === v.verifier ? subrows(v) + detail(v) : '')).join('')
-    const open = r.find((v) => v.verifier === state.open)
-    const chart = document.querySelector('.trend-chart')
-    if (open && chart) chart.append(Plot.plot({ height: 140, width: 300, marginLeft: 50, x: { label: 'bucket' }, y: { label: 'calls', grid: true },
-      marks: [Plot.barY(open.trend.map((n, i) => ({ i, n })), { x: 'i', y: 'n', fill: 'currentColor', fillOpacity: 0.6 })] }))
+      `<tr class="row ${state.open === v.verifier ? 'open' : ''}" data-v="${esc(v.verifier)}">${COLS.map((c) => `<td class="${c.num ? 'num' : ''}">${c.html(v, t)}</td>`).join('')}</tr>` +
+      (state.open === v.verifier ? subrows(v) : '')).join('')
     const more = document.getElementById('more')
     more.hidden = r.length <= state.shown
     more.textContent = `Show ${Math.min(PAGE, r.length - state.shown)} more`
-  }
-
-  function header() {
-    document.getElementById('scope').textContent = `Blocks ${fmt(totals.first_block)} to ${fmt(totals.last_block)}. Run and query are named in the repository's RUNS.md and analysis/verifiers.sql.`
-    const top = (n) => pctText(all[Math.min(n, all.length) - 1]?.cum ?? 0)
-    document.getElementById('stats').innerHTML = [
-      ['Calls to 0x01', fmt(totals.calls)], ['Transactions', fmt(totals.txs)], ['Verifiers', fmt(totals.verifiers)],
-      ['Distinct signers', fmt(totals.signers)], ['Top 10 verifiers', `${top(10)} of calls`], ['Top 100 verifiers', `${top(100)} of calls`],
-    ].map(([k, v]) => `<div class="muted small">${k}<span style="color:var(--fg)">${v}</span></div>`).join('')
   }
 
   document.getElementById('head').addEventListener('click', (e) => {
@@ -105,12 +79,11 @@
 
   const load = (f) => fetch(`data/${f}`, { cache: 'no-cache' }).then((r) => r.json())
   Promise.all([load('verifiers.json'), load('totals.json'), load('names.json'), load('signatures.json')]).then(([v, t, n, g]) => {
-    sigs = new Map(g.map((x) => [x.verifier + x.selector, x]))
     totals = t[0]
+    sigs = new Map(g.map((x) => [x.verifier + x.selector, x]))
     const names = new Map(n.map((x) => [x.verifier, x]))
-    let cum = 0
-    all = v.map((x, i) => ({ ...x, ...names.get(x.verifier), rank: i + 1, cum: (cum += pct(x.calls, totals.calls)) }))
-    header()
+    all = v.map((x) => ({ ...x, ...names.get(x.verifier) }))
+    document.getElementById('scope').textContent = `Blocks ${fmt(totals.first_block)} to ${fmt(totals.last_block)}. Run and query are named in the repository's RUNS.md and analysis/verifiers.sql.`
     render()
   })
 }
