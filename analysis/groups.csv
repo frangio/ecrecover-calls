@@ -1,5 +1,462 @@
-group,verifier,note
-Permit2,0x000000000022d473030f116ddee9f6b43ac78ba3,Uniswap Permit2
-Seaport,0x0000000000000068f116a894984e2db1123eb395,Seaport 1.6
-Seaport,0x00000000000000adc04c56bf30ac9d3c0aaf14dc,Seaport 1.5
-CoW,0x9008d19f58aabd9ed0d60971565aa8510560ab41,GPv2Settlement
+group,match,value,note
+Permit2,verifier,0x000000000022d473030f116ddee9f6b43ac78ba3,Uniswap Permit2
+Permit2,verifier,0x31c2f6fcff4f8759b3bd5bf0e1084a055615c768,Permit2 (not the canonical deployment)
+OpenSea,verifier,0x0000000000000068f116a894984e2db1123eb395,Seaport 1.6
+OpenSea,verifier,0x00000000000000adc04c56bf30ac9d3c0aaf14dc,Seaport 1.5
+OpenSea,verifier,0x000056f7000000ece9003ca63978907a00ffd100,SignedZone (SIP-7)
+OpenSea,verifier,0x000000e7ec00e7b300774b00001314b8610022b8,SignedZone (SIP-7)
+OpenSea,verifier,0x2d1a340cd83434243d090931afabf95b7d3078b0,SignedZoneV16 (SIP-7)
+OpenSea,verifier,0x17958befea106dfac2b24b2c3608d6c8fd197045,SignedZoneV16 (SIP-7)
+OpenSea,verifier,0x2de95b9afd737b0814e5e6013593a9437c5532d5,SignedZone (SIP-7)
+OpenSea,verifier,0x19f1b63f4fa6ee5ebca6017e04d837483d6cdf3d,SignedZoneV16Royalty (SIP-7)
+OpenSea,verifier,0xaa0e012d35cf7d6ecb6c2bf861e71248501d3226,SignedZone (SIP-7)
+OpenSea,verifier,0xad491cbcf997e701436c23f32857fef454bde01f,SignedZone (SIP-7) Gunzilla variant
+CoW,verifier,0x9008d19f58aabd9ed0d60971565aa8510560ab41,GPv2Settlement
+ERC20,verifier,0x111111111117dc0aa78b770fa6a738034120c302,1INCH Token (permit)
+1inch,etherscan_name_tag_prefix,1inch,"Routers, limit order protocols, executor"
+USDC,verifier,0x800c32eaa2a6c93cf4cb51794450ed77fbfbb172,FiatTokenV2_2 (USDC implementation)
+Wormhole,verifier,0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0,
+LayerZero,verifier,0x589dedbd617e0cbcb916a9223f4d1300c294236b,DVN
+LayerZero,verifier,0xa59ba433ac34d2927232918ef5b2eaafcf130ba5,DVN
+LayerZero,verifier,0x8fafae7dd957044088b3d0f67359c327c6200d18,DVN
+LayerZero,verifier,0xa4fe5a5b9a846458a70cd0748228aed3bf65c2cd,DVN
+LayerZero,verifier,0x380275805876ff19055ea900cdb2b46a94ecf20d,DVN
+LayerZero,verifier,0x3b0531eb02ab4ad72e7a531180beef9493a00dd2,DVN
+LayerZero,verifier,0x06559ee34d85a88317bf0bfe307444116c631b67,DVN
+LayerZero,verifier,0x373a6e5c0c4e89e24819f00aa37ea370917aaff4,DVN
+LayerZero,verifier,0xc9ca319f6da263910fd9b037ec3d817a814ef3d8,DVN
+LayerZero,verifier,0xf9d2c0915cac4c75b7ae359089333c8ac258e12c,DVN
+LayerZero,verifier,0xb0b2ef168f52f6d1e42f461e11117295ef992daf,DVN
+LayerZero,verifier,0x58249a2ec05c1978bf21df1f5ec1847e42455cf4,DVN
+LayerZero,verifier,0x394fe81886baf6e2d5bee37ffa24b07133c320c6,DVN
+LayerZero,verifier,0x3a4636e9ab975d28d3af808b4e1c9fd936374e30,DVN
+LayerZero,verifier,0x241c66a979125f230c239e79d103e0c2128c6618,DVN
+LayerZero,verifier,0x7518f30bd5867b5fa86702556245dead173afe46,DVN
+LayerZero,verifier,0x8bd47cbd47980cc6f3f8451fa7586548014b10db,DVN
+LayerZero,verifier,0x7a23612f07d81f16b26cf0b5a4c3eca0e8668df2,DVN
+LayerZero,verifier,0xe552485d02edd3067fe7fcbd4dd56bb1d3a998d2,DVN
+LayerZero,verifier,0xaf75bfd402f3d4ee84978179a6c87d16c4bd1724,DVN
+LayerZero,verifier,0x554833698ae0fb22ecc90b01222903fd62ca4b47,DVN
+LayerZero,verifier,0xc61af5706b80ca941a0aab1c7b3d7a953e4dd8c4,DVN
+LayerZero,verifier,0x7e65bdd15c8db8995f80abf0d6593b57dc8be437,DVN
+LayerZero,verifier,0x05d78174b97cf2ec223ee578cd1f401ff792ca31,DVN
+LayerZero,verifier,0xdb979d0a36af0525afa60fc265b1525505c55d79,DVN
+LayerZero,verifier,0x864b42dddc43a610e7506c163048c087f0b406ef,DVN
+LayerZero,verifier,0xf4064220871e3b94ca6ab3b0cee8e29178bf47de,DVN
+LayerZero,verifier,0x38179d3bfa6ef1d69a8a7b0b671ba3d8836b2ae8,DVN
+LayerZero,verifier,0x94aafe0a92a8300f0a2100a7f3de47d6845747a9,DVN
+LayerZero,verifier,0xc9ec2e72e8265868beccee5c8696c981898eedf0,DVN
+LayerZero,verifier,0xf34d1b07c64c4f4d492ae3ddd0aab0658a2975eb,DVN
+LayerZero,verifier,0x0ae4e6a9a8b01ee22c6a49af22b674a4e033a23d,DVN
+LayerZero,verifier,0xfc8080867e3f91d616d800bb63acc5a5cb32290e,DVN
+LayerZero,verifier,0x487b3900b03e66d6171e3f8573544fb478be8dc2,DVN
+LayerZero,verifier,0xcc9da5b157ed87e24a9cf562e6a7c05d3c3decd3,DVN
+LayerZero,verifier,0x231a5c32e8792c327f4ecdc15aa3b6e82bc7f105,DVN
+LayerZero,verifier,0xb8bd676678983d5c6d834a99bf12a902bcfe5eee,DVN
+LayerZero,verifier,0x58dff8622759ea75910a08dba5d060579271dcd7,DVN
+LayerZero,verifier,0x95729ea44326f8add8a9b1d987279dbdc1dd3dff,DVN
+LayerZero,verifier,0x7cc59b5062a8291804a21a2a793c6ce9ea2f0eb9,DVN
+LayerZero,verifier,0x45c09dc691b0ad798e10d38b97e9dfd917d4b680,DVN
+LayerZero,verifier,0x90569665ec326a6f45b4002cca6a2669960066cc,DVN
+LayerZero,verifier,0x92ef4381a03372985985e70fb15e9f081e2e8d14,DVN
+LayerZero,verifier,0x1e129c36bc3afc3f0d46a42c9d9cab7586bda94c,DVN
+LayerZero,verifier,0xbb9a16db6fba266960fa95840af6801fe9db82fc,DVN
+LayerZero,verifier,0x04584d612802a3a26b160e3f90341e6443ddb76a,DVN
+LayerZero,verifier,0x7c42f598d22e8711998bac7c3360a7b3a514863d,DVN
+LayerZero,verifier,0x3a283ed6bcce8d9dfb673fbfba6e644c9d02e9ab,DVN
+LayerZero,verifier,0x7a02b187d711a343808784b07a920876cf9d1e41,DVN
+LayerZero,verifier,0xf3ba0a3135a46f4782f587bbfffa653499371ff1,DVN
+LayerZero,verifier,0x53bc8c65bcc9850247b1586389d59744bd28fe6a,DVN
+LayerZero,verifier,0x4d45727d2de5ffc811e6a161c3a7233a2ea2e0e7,DVN
+LayerZero,verifier,0xd42306df1a805d8053bc652ce0cd9f62bde80146,DVN
+LayerZero,verifier,0xa1bc1b9af01a0ec78883aa5dc7decdce897e1e76,DVN
+LayerZero,verifier,0x48a1d85fa0c2279285c0e5b22a2b684d603bf92a,DVN
+LayerZero,verifier,0xd24972c11f91c1bb9eaee97ec96bb9c33cf7af24,DVN
+Trust Wallet,verifier,0xd2e28229f6f2c235e57de2ebc727025a1d0530fb,
+Pimlico,verifier,0x777777777777aec03fd955926dbf81597e66834c,SingletonPaymasterV7
+Uniswap,verifier,0x00000011f84b9aa48e5f8aa8b9897600006289be,V2DutchOrderReactor (UniswapX)
+Safe,selector,0x6a761202,execTransaction
+Safe,selector,0x934f3a11,"checkSignatures(bytes32,bytes,bytes), EIP-1271 checks via the fallback handler"
+Safe,selector,0x12fb68e0,"checkNSignatures(bytes32,bytes,bytes,uint256)"
+Safe,selector,0xf855438b,"checkSignatures(address,bytes32,bytes), Safe 1.5"
+OpenSea,verifier,0x00000000006c3852cbef3e08e8df289169ede581,Seaport 1.1
+OpenSea,verifier,0x00000000000001ad428e4906ae43d8f9852d0dd6,Seaport 1.4
+OpenSea,verifier,0x7be8076f4ea4a4ad08075c2508e481d6c946d12b,Wyvern Exchange v1
+OpenSea,verifier,0x7f268357a8c2552623316e2562d90e642bb538e5,Wyvern Exchange v2 (WyvernExchangeWithBulkCancellations)
+MEV & market makers,verifier,0x4dffeb6b78e57aab41d09e88c796e27cf314de6b,0xbee MM vault: Market Maker 0xbee...000 vault implementation (firm unknown)
+MEV & market makers,verifier,0xe89e1c84076dbd917f6d71608db579d3f4995487,0xbee MM vault: current implementation of the same vault
+Angstrom,verifier,0x0000000aa232009084bd71a5797d089aa4edfad4,Sorella Labs Angstrom hook
+Blur,verifier,0x5fa60726e62c50af45ff2f6280c468da438a7837,BlurExchangeV2 (Marketplace 3)
+Blur,verifier,0x983e96c26782a8db500a6fb8ab47a52e1b44862d,BlurExchange (Marketplace 1/2)
+MEV & market makers,verifier,0x51c72848c68a965f66fa7a88855f9f7784502a7f,Wintermute: Bot (market maker contract)
+MEV & market makers,verifier,0x0000006daea1723962647b7e189d311d757fb793,Wintermute
+MEV & market makers,verifier,0x56a81575cf7436d6f6824558859aa29e00d4edcb,Wintermute: contract wallet of predecessor bot
+BitGo,verifier,0xe8e847cf573fc8ed75621660a36affd18c543d7e,WalletSimple v1 implementation
+BitGo,verifier,0xe5dcdc13b628c2df813db1080367e929c1507ca0,WalletSimple v2 implementation
+BitGo,verifier,0x944fef03af368414f29dc31a72061b8d64f568d2,WalletSimple v4 implementation
+0x Protocol,verifier,0x5ebac8dbfbba22168471b0f914131d1976536a25,OtcOrdersFeature
+0x Protocol,verifier,0x1fcc3e6f76f7a96cd2b9d09f1d3c041ca1403c57,NativeOrdersFeature
+0x Protocol,verifier,0x27a688d1f6d2794d0580f04dfc0fcafd0a40c59d,MetaTransactionsFeatureV2
+0x Protocol,verifier,0x4af649ffde640ceb34b1afaba3e0bb8e9698cb01,ERC721OrdersFeature
+0x Protocol,verifier,0x6acab4c9c4e3a0c78435fdb5ad1719c95460a668,ERC1155OrdersFeature
+0x Protocol,verifier,0xf2a9f3a29fc4c70d4518f1a46227e9b0a630cae2,MetaTransactionsFeature
+0x Protocol,verifier,0x61935cbdd02287b511119ddb11aeb42f1593b7ef,0x v3 Exchange
+Tokenlon,verifier,0x080bf510fcbf18b91105470639e9561022937712,0x v2 Exchange (now used almost only by Tokenlon PMM)
+Simple7702Account,verifier,0xe6cae83bde06e4c305530e199d7217f42808555b,eth-infinitism reference 7702 delegate (EntryPoint v0.8)
+Simple7702Account,verifier,0xa46cc63ebf4bd77888aa327837d20b23a63a56b5,reference 7702 delegate (EntryPoint v0.9)
+Fireblocks,verifier,0x0000fb7702036ff9f76044a501ac1aa74cbab16b,UniversalGaslessDelegate (7702)
+KyberSwap,verifier,0x63242a4ea82847b20e506b63b0e2e2eff0cc6cb0,Aggregator Executor V3 (signed routes)
+KyberSwap,verifier,0x440c1a9786d3c6f09da46b6d42320e0cf2f336a7,executor implementation (signed routes)
+KyberSwap,verifier,0x0363f4947832c92307bb17d3b73cb841145c09f0,executor implementation (signed routes)
+KyberSwap,verifier,0xf4c1ae63429721186af767dcd0d485d00ecfd5d2,executor implementation (signed routes)
+KyberSwap,verifier,0x7b1c2581b097774c14a0edd03664e2c56a7ebdb0,executor implementation (signed routes)
+IDEX,verifier,0x2a0c0dbecc7e4d658f48e01e3fa353f44050c208,"IDEX v1 Exchange (trade, adminWithdraw with user signatures)"
+Dice2Win,verifier,0xd1ceeeeee83f8bcf3bedad437202b6154e9f5405,"Dice2Win placeBet, croupier secretSigner commit signature (selfdestructed)"
+BitGo,verifier,0x5b9e8728e316bbeb692d22daaab74f6cbf2c4691,"WalletSimple implementation (2017) behind minimal-proxy exchange hot wallets (Bitstamp, CoinJar, ...)"
+USDC,verifier,0xa2327a938febf5fec13bacfb16ae10ecbc4cbdcf,FiatTokenV2_1 (USDC implementation; permit / EIP-3009)
+X2Y2,verifier,0x6d7812d41a08bc2a910b562d8b56411964a4ed88,X2Y2_r1 marketplace (user orders + X2Y2 operator input signature)
+Blur,verifier,0xb258ca5559b11cd702f363796522b04d7722ea56,Blend (Blur NFT lending)
+MetaMask,verifier,0x63c0c19a282a1b52b07dd5a65b58948a07dae32b,EIP7702StatelessDeleGator (MetaMask Delegation Framework 7702 delegate)
+Bitget Wallet,verifier,0x696ada227454bd0bf38e8605ab7bacc02a293605,Bitget Wallet 7702 signature checker called by Bitget 7702 Logic delegate (EOA key + Bitget co-signer)
+Circle CCTP,verifier,0xa30c41865729c248067704d4db9f38385cbe1186,MessageTransmitterV2 implementation (CCTP V2 attesters)
+Trust Wallet,verifier,0x7d3201fa7a85c0a5f9fa1c0c6b9d0b784368d2ac,Trust Wallet ERC-4337 token Paymaster (EntryPoint v0.7)
+BitGo,verifier,0xd1669ac6044269b59fa12c5822439f609ca54f41,WalletSimple instance operated by CoinList (eth-labels: CoinList 1)
+Chainlink CCIP,verifier,0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5,CCIP OffRamp v1.6 commit (OCR3 DON signatures)
+LayerZero,verifier,0xd56e4eab23cb81f43168f9f45211eb027b9ac7cc,VerifierNetwork (early DVN contract)
+Native,verifier,0xa540ec8c73322200d68e1b86c471a5c850854f22,NativeRouter (tradeRFQT)
+Native,verifier,0x5d1a34369686ae59ac97ae4e1df5635ffda9ee7c,NativeRFQPool (tradeRFQT quote signature)
+Pimlico,verifier,0x888888888888ec68a58ab8094cc1ad20ba3d2402,SingletonPaymasterV8
+SafePal,verifier,0x69e6bd1c4082403fc7917a61f6216552fc1a541d,WalletCore (OKX wallet-core code) 7702 delegate; Etherscan: SafePal: Wallet 7702 Relayer 16
+Tokenlon,verifier,0x8d90113a1e286a5ab3e496fbd1853f265e5913c6,Tokenlon PMM (fill with user signature)
+Circle CCTP,verifier,0x0a992d191deec32afe36203ad87d7d289a738f81,MessageTransmitter (CCTP V1 attesters)
+MEV & market makers,verifier,0x9ba0cf1588e1dfa905ec948f7fe5104dd40eda31,"TrustedVolumes InventoryVault, EIP-1271 maker for 1inch/0x/etc RFQ orders (single signer)"
+AirSwap,verifier,0x522d6f36c95a1b6509a14272c17747bbb582f2a6,AirSwap Swap (light)
+Bebop,verifier,0xbbbbbbb520d69a9775e85b458c58c648259fad5f,BebopSettlement
+OKX Wallet,verifier,0x80296ff8d1ed46f8e3c7992664d13b833504c2bb,"extra (outside n1-25): OKX WalletCore 7702 delegate, per okx/wallet-core README"
+Bitget Wallet,verifier,0x490aac77c960b0569c8e446ac7e12490bd44ca1d,extra (outside n1-25): Bitget Wallet: 7702 Logic v0.0.3 delegate (Etherscan label)
+MEV & market makers,verifier,0x88eb28009351fb414a5746f5d8ca91cdc02760d8,extra (outside n1-25): TrustedVolumes RFQImplementation behind RFQProxy 0xeeeeee53 (Verichains exploit write-up)
+Tokenlon,verifier,0x4a14347083b80e5216ca31350a2d21702ac3650d,AMMWrapperWithPath (user-signed AMM trades)
+Ronin,verifier,0x8407dc57739bcda7aa53ca6f12f82f9d51c2f21e,"Axie Infinity Ronin Bridge v1 MainchainGatewayManager (impl of 0x1a2a1c93…), validator signatures"
+Hashflow,verifier,0xca310b1b942a30ff4b40a5e1b69ab4607ec79bc1,"HashflowPool implementation, RFQ quotes signed by pool signer"
+EtherDelta,verifier,0x8d12a197cb00d4747a1fe03395095ce2a5cc6819,EtherDelta 2 (user-signed orders)
+Tokenlon,verifier,0x41f8d14c9475444f30a80431c68cf24dc9a8369a,"Unverified MarketMakerProxy-like wallet (isValidSignature); operator() = Tokenlon: Fee Recipient, called only via Tokenlon: DEX 1"
+Ondo,verifier,0x2c158bc456e027b2affccadf1bdbd9f5fc4c5c8c,"Ondo Global Markets GMTokenManager, mint/redeem with Ondo attestation signature"
+AirSwap,verifier,0xd82e10b9a4107939e55fcca9b53a9ede6cf2fc46,AirSwap V5 SwapERC20
+Dapper,verifier,0x37932f3eca864632156ccba7e2814b51a374caec,Dapper Labs wallet CloneableWallet (device key + Dapper cosigner)
+PulseChain,verifier,0xe98699957d3504acd57fff861e4b77b57eb02467,"ForeignAMB impl behind PulseChain: Foreign AMB Proxy 0xd0764fae…, bridge validators"
+Alchemy,verifier,0xa4f070629058767c0d5d70465082ec1b7d9ca5a4,Alchemy VerifyingPaymaster (Gas Manager)
+Relay,verifier,0x4cd00e387622c35bddb9b4c962c136462338bc31,"Relay Protocol RelayDepository, allocator-signed calls"
+RedStone,verifier,0x0c6c73865429e1d87b7b817b95bb1f38f2136529,"RedStone EthereumMultiFeedAdapterWithoutRoundsV3, oracle node signatures"
+Alchemy,verifier,0x69007702764179f14f51cdce752f4f775d74e139,SemiModularAccount7702 (7702 delegate)
+ZeroDev,verifier,0xd6cedde84be40893d153be9d467cd6ad37875b28,Kernel v3.3 implementation / 7702 delegate
+LocalEthereum,verifier,0x867ffb5a3871b500f65bdfafe0136f9667deae06,"LocalEthereum (LocalCryptos) escrows, relayer + trade-party signatures"
+thirdweb,verifier,0x6442f4729ee8c890d310ef92845d43184a12ee6a,ShieldedVerifyingPaymasterV6 from thirdweb-dev/contracts-modular-account
+MCH,verifier,0xfd0174784ebce943bdb8832ecdea9fea30e7c7a9,My Crypto Heroes Daily Action 2 (unverified; Etherscan tag)
+LI.FI,verifier,0x424bdbbaeda89732443fb1b737b6dc194a6ddbd5,"LI.FI diamond RelayFacet, checks Relay solver quote signature"
+Mayan,verifier,0x2cba4739a9703ba57d5f50476d51c3a9bcc86de8,"Mayan Swift v2 TarazVerifier (auctionVerifier of SwiftDest), taraz-server key"
+Coinbase Smart Wallet,verifier,0x000100abaad02f1cfc8bbe32bd5a564817339e72,CoinbaseSmartWallet v1 implementation
+MCH,verifier,0x5e07b6f1b98a11f7e04e7ffa8707b63f1c177753,My Crypto Heroes MCHDailyActionV3
+Uniswap,verifier,0x000000009b1d0af20d8c6d0a44e162d11f9b8f00,Calibur (Uniswap 7702 wallet delegate)
+LooksRare,verifier,0x59728544b08ab483533076417fbbb2fd0b17ce3a,LooksRareExchange v1
+OpenSea,verifier,0x00005ea00ac477b1030ce78506496e8c2de24bf5,SeaDrop mintSigned
+AirSwap,verifier,0xd82fa167727a4dc6d6f55830a2c47abbb4b3a0f8,AirSwap V4 SwapERC20
+Gnosis Chain,verifier,0x098f51bdfb5d6d319dd4fdf06b64773d25bd1316,extra (outside n 26-50): ForeignAMB impl of Gnosis AMB proxy 0x4c36d291… per L2BEAT
+Ronin,verifier,0x5019d41b0737e39b51fd6da4859f3e27579e4e69,"extra (outside n 26-50): MainchainGatewayV3, current EIP-1967 impl of Ronin Bridge V2 0x64192819…"
+MCH,verifier,0xd7bec4d6bf6fc371eb51611a50540f0b59b5f896,"extra (outside n 26-50): MCHDailyActionV4, same deployer as V3"
+Alchemy,verifier,0x77021100bd87b7008e5e1989d0eb38555d0d0000,"extra (outside n 26-50): SemiModularAccount7702, Alchemy deployer 0xddf32240…"
+Alchemy,verifier,0x000000000000c5a9089039570dd36455b5c07383,"extra (outside n 26-50): SemiModularAccountBytecode, Alchemy deployer 0xddf32240…"
+Mayan,verifier,0xd4fc210a8a530b8edad5d6671638b27ae7d0ff57,extra (outside n 26-50): TarazVerifier with runtime code identical to 0x2cba4739… (same immutable signer)
+Tokenlon,verifier,0x26fa4d866f26eac1c17f03f4a3e1a98b775930a3,extra (outside n 26-50): MarketMakerProxy deployed by Tokenlon deployer 0xdef3a346… (same as AMMWrapperWithPath)
+ZeroDev,verifier,0xbac849bb641841b44e965fb01a4bf5f074f84b4d,extra (outside n 26-50): Kernel v3.1 implementation (zerodevapp/kernel README)
+ZeroDev,verifier,0x845adb2c711129d4f3966735ed98a9f09fc4ce57,extra (outside n 26-50): ECDSAValidator for Kernel v3.1 (zerodevapp/kernel README)
+ZeroDev,verifier,0x8104e3ad430ea6d354d013a6789fdfc71e671c43,extra (outside n 26-50): ECDSAValidator for Kernel v3.0 (zerodevapp/kernel README)
+RedStone,verifier,0x46a2b84901410a81c6421104a12d6555ca286021,"extra (outside n 26-50): EthereumMultiFeedAdapterWithoutRoundsV2 (RedStone adapter family), likely"
+RedStone,verifier,0x6d711b195925b156fb93502053c2421f46ffb878,"extra (outside n 26-50): EthereumMultiFeedAdapterWithoutRoundsV1 (RedStone adapter family), likely"
+RedStone,verifier,0xd583eecaa7bbde0d8ad3c84b8dac4d9612f823b4,"extra (outside n 26-50): EthereumAlphaGrowthMultiFeedAdapterWithoutRoundsV1 (RedStone adapter family), likely"
+RedStone,verifier,0xf3b68c9f8ea997c60bf4f3a03b271c5ee02d985c,"extra (outside n 26-50): EthereumAlphaGrowthMultiFeedAdapterWithoutRoundsV2 (RedStone adapter family), likely"
+Taiko,verifier,0x7ee4cef8a945639e09ddf3032e9d95c8d90f07f3,MainnetSgxVerifier (SGX instance key signs proofs)
+Hyperlane,verifier,0x5371942d3ed75b10d77f0f4184ddc85cc35a1420,StaticMessageIdMultisigIsm (validator multisig)
+Chainflip,verifier,0xcd351d3626dc244730796a3168d315168ebf08be,KeyManager (Schnorr aggregate key via ecrecover)
+mint.fun,verifier,0x0000000000664ceffed39244a8312bd895470803,FundropPass (mint signed by mint.fun signer)
+Gas.zip,verifier,0x380ff86716cf5911b1d770ed53b74e524a8e5e25,"unverified; called by EOAs 7702-delegated to 0xa845c743…, batches end in GasZipV2 deposits (likely Gas.zip Sweeper); checks operator + account's own signature"
+Native,verifier,0x8a2ddc0461fcf96f81a05529bed540d4f1eb2a00,NativeRouter (signed RFQ quotes)
+Native,verifier,0xc419e67388df0c0cfad15584fc5fc7e67a234c17,NativeRFQPool (signed RFQ quotes)
+Bitget Wallet,verifier,0x22ce84a7f86662b78e49c6ec9e51d60fdde7b70a,BKBridgeRouter (Bitget Wallet: Swap Bridge)
+BitPay,verifier,0x52de8d3febd3a06d3c627f59d56e6892b80dcf12,Invoice (BitPay: Invoice 2)
+Blur,verifier,0xb38827497daf7f28261910e33e22219de087c8f5,BlurExchange implementation (Blur: Marketplace Proxy)
+LayerZero,verifier,0x3eea8d627ab6983fffc7027ee623fd7699343fc1,"implementation behind 0x5a54fe52… (Etherscan: StarGate: LayerZero Oracle), v1 oracle multisig"
+Argent,verifier,0x9d58779365b067d5d3fcc6e92d237acd06f1e6a1,ArgentModule (owner/guardian signatures)
+Luno,verifier,0x3a5cc8689d1b0cef2c317bc5c0ad6ce88b27d597,WalletSimple standalone wallet deployed and driven by Luno: Deployer 2
+FCK.com,verifier,0x999999c60566e0a78df17f71886333e1dace0bae,FckDice (croupier signature)
+Aztec,verifier,0x516f010c9ab452d70e0c6f78b9e698249a66d2ac,RollupOperationsExtLib (committee attestations)
+Elevate,verifier,0x521553991534f26b9aea7d3ac6d798ade0508fc0,"Uniswap v4 hook implementation behind ERC1967 hook proxies on ELEVATE pools, approver-signed beforeSwap"
+BitPay,verifier,0x34e158883efc81c5d92fde785fba48db738711ee,Invoice (BitPay: Invoice)
+Celer,verifier,0x5427fefa711eff984124bfbb1ab6fbf5e3da1820,cBridge V2 Bridge (SGN signer set)
+KyberSwap,verifier,0x7a819fa46734a49d0112796f9377e024c350fb26,KyberSwapRFQ (maker-signed RFQ orders)
+thirdweb,verifier,0xf22175c80c6e074c171811c59c6c0087e2a6a346,thirdweb Account (smart wallet)
+Taiko,verifier,0x81dfea931500cdcf0460e9ec45fa283a6b7f0838,MainnetSgxVerifier (SGX instance key signs proofs)
+Spire,verifier,0xa285975ccb8435be613b1cda51b661a2fe005d34,unverified 7702 proposer delegate (onCall) used via Spire DA Builder ProposerMulticall; signer is the account itself
+Magpie,verifier,0x20f6ee51340adeed01a59b0e65cb3703f3dc860c,"DexAggregator (Magpie/Fly, source mentions magpie router core), backend-signed swaps"
+Aztec,verifier,0x1e0a5d9f39c4393b71dd4c6d038be4b77266c1a4,RollupOperationsExtLib (committee attestations)
+Taiko,verifier,0xee5f6648307319263ffbae91f68ac700b188ff24,"extra (outside n51-75): MainnetSgxVerifier, Taiko source"
+Taiko,verifier,0x08568df252ecf37d6c3efd24f6ca3688118697f1,"extra (outside n51-75): SgxVerifier, Taiko source"
+Taiko,verifier,0x9d3c595bff6ff7d2b2cbdecf94ad917eb2fcffd8,"extra (outside n51-75): SecureSgxVerifier, Taiko source"
+Taiko,verifier,0xf381868dd6b2ac8cca468d63b42f9040de2257e9,"extra (outside n51-75): SgxVerifier, Taiko source"
+Taiko,verifier,0xb0b782cf0fcece896e0c041f8e54f86ca4cc8e9f,"extra (outside n51-75): SgxVerifier, Taiko source"
+Taiko,verifier,0x41e79eb4f03abb5df8716b759528dc5d8f6a84ee,"extra (outside n51-75): SecureSgxVerifier, Taiko source"
+Taiko,verifier,0xa1018ba2e22139076f91da2a856b2cab22d968f6,"extra (outside n51-75): SgxVerifier, Taiko source"
+Taiko,verifier,0x8addcf5d4cd7bd9da1ce62ef84aee22c9e2bfba5,"extra (outside n51-75): SgxVerifier, Taiko source"
+Taiko,verifier,0xdb7aee4fa967c2ab0ec28f63c8675224e59340a5,"extra (outside n51-75): SgxVerifier, Taiko source"
+Aztec,verifier,0x33af347ef0c7c94fe013514b2b6d976ce11beb7e,"extra (outside n51-75): RollupOperationsExtLib, Aztec Labs source"
+Aztec,verifier,0x121cf7910d5b0f7b61eb24c6e8f4f94af7a2e53f,"extra (outside n51-75): RollupOperationsExtLib, Aztec Labs source"
+Aztec,verifier,0xa2ff1bf784d6b1d7ba1bfd67c3538b85f9f85295,"extra (outside n51-75): SlashingProposer, Aztec Labs source"
+Aztec,verifier,0x8a36b8f2ca71d8d8bd98e03ebf8b4d0939daf0ba,"extra (outside n51-75): SlashingProposer, Aztec Labs source"
+Aztec,verifier,0x06ef1dcf87e419c48b94a331b252819fadbd63ef,"extra (outside n51-75): GovernanceProposer, Aztec Labs source"
+Aztec,verifier,0x7a318c3daa9f21f8fc8238c65755eb0394fbf189,"extra (outside n51-75): TallySlashingProposer, Aztec Labs source"
+Aztec,verifier,0xa4a38fd0108c00983e75616b638ff3321fd26958,"extra (outside n51-75): TallySlashingProposer, Aztec Labs source"
+Hyperlane,verifier,0xec48e52d960e54a179f70907bf28b105813877ee,"extra (outside n51-75): MultisigIsm, Hyperlane deployer"
+Hyperlane,verifier,0xd4dacca08737d2a910b4ad401f805f83d0c170f3,"extra (outside n51-75): StaticMerkleRootMultisigIsm, Hyperlane deployer"
+Hyperlane,verifier,0x7cd5f5ab54f30f9a69aed10c123683fded5d179e,"extra (outside n51-75): MultisigIsm, Hyperlane source, other deployer"
+Hyperlane,verifier,0xad076031cdc1631916d3e84672604cafcba4e3c2,"extra (outside n51-75): StaticMessageIdMultisigIsm, Hyperlane source, other deployer"
+Chainflip,verifier,0x697c9bca7916305c1d9377ab0e985da1411dd70b,"extra (outside n51-75): KeyManager, same Chainflip source files"
+BitPay,verifier,0x5217493257fcbf209580342e6929e20d2ac914f1,"extra (outside n51-75): Invoice, newer version of BitPay Invoice.sol"
+BitPay,verifier,0x1644d7c52ef91b19d9c3a36b855c34b3caeed9cd,"extra (outside n51-75): Invoice, newer version of BitPay Invoice.sol"
+Blur,verifier,0xd93b8c87400f0681d7ce889baaceb1bab8433769,"extra (outside n51-75): BlurExchange, Blur deployer 0xc9641b4b…"
+Blur,verifier,0x94f04a210701d710b803b2133a7e16e57af385a2,"extra (outside n51-75): BlurExchange, Blur deployer 0xc9641b4b…"
+Argent,verifier,0xf6d9851893c315ae6f4916e1e29a72dfb39612ac,extra (outside n51-75): ArgentModule
+thirdweb,verifier,0x17bac39f916c21ac825aed89607fdba251dce97d,extra (outside n51-75): thirdweb Account
+thirdweb,verifier,0xd3d756c9a98ac8e4b642af1cc07ac51d33b80031,extra (outside n51-75): thirdweb Account
+thirdweb,verifier,0x05de8ecffcdf28304bfe8f1bb418fbfe6da3fe67,extra (outside n51-75): thirdweb Account
+Elevate,verifier,0xba7b889588d6c449a30066344dd47759cfcb4fc0,extra (outside n51-75): current implementation behind the same ELEVATE hook proxies
+Elevate,verifier,0x313bb1c2c4addfa4da6c4b8515d65b0548b50fc0,extra (outside n51-75): earlier implementation behind the same ELEVATE hook proxies
+Elevate,verifier,0x72274459320765aa7b6b75da2ecd4df3ea2b0fc0,extra (outside n51-75): implementation called by an ELEVATE hook proxy
+Native,verifier,0x0367b9c81ff787a97b0404ecb7c642f5d053f553,"extra (outside n51-75): NativePool, Native codebase"
+Native,verifier,0x94febdf8d9813928ea15bc99d80632d59c190810,"extra (outside n51-75): NativeRouter, Native codebase"
+Native,verifier,0xb68f2e65b882ea6ce7a403864fd55c25d09cdab3,"extra (outside n51-75): NativeRouter, Native codebase"
+Native,verifier,0x7aeac7eb68e3a7726dfa5de34995d5ba7e484ac2,"extra (outside n51-75): NativeRfqPool, Native codebase"
+Native,verifier,0xbb4d0178b4c51a2b91fff2b8f46fde4d37e9459c,"extra (outside n51-75): NativeRouter, Native codebase"
+Native,verifier,0xf1af55cc38a92a3b072d05e146e27c2e75bb8f2d,"extra (outside n51-75): NativeRouter, Native codebase"
+Native,verifier,0xa10c7a4e5ec1a54cf5a332590b75ae045d1da584,"extra (outside n51-75): NativeRouter, Native codebase"
+Native,verifier,0x6e6283df5edac18ad53c041f7e8205cc79175443,"extra (outside n51-75): NativeRouter, Native codebase"
+Native,verifier,0xc61fb63d87842310adda72329dd54023d05c8a12,"extra (outside n51-75): NativeRfqPool, Native codebase"
+Native,verifier,0x01dd1399fbdf65195a4b8cabc17868ee3b6c6a8a,"extra (outside n51-75): NativePool, Native codebase"
+Native,verifier,0xda9e5fece27837a3e6798778749888f36837ea34,"extra (outside n51-75): NativePool, Native codebase"
+Native,verifier,0x632d99f411fc0caf882a0dc0e89458126c39cfaa,"extra (outside n51-75): NativeRouter, Native codebase"
+Native,verifier,0x383b50d64afea9f2d7b9047b54386d98a6f9f9a0,"extra (outside n51-75): NativePool, Native codebase"
+Native,verifier,0x1688a23f62aaec03dba971171964fcda121b1501,"extra (outside n51-75): NativeRfqPool, Native codebase"
+Native,verifier,0x7495877b9d8263c128c5dfcc18f7ef905cd359ea,"extra (outside n51-75): NativeRouter, Native codebase"
+Native,verifier,0xa42c9f74ac8cb3d957ec1bd1c96b9ccecc1950aa,"extra (outside n51-75): NativeRouter, Native codebase"
+Native,verifier,0x95d90e8e8a05f4125e84018b685e95484fab8152,"extra (outside n51-75): NativeRouter, Native codebase"
+Native,verifier,0x9af2f3c0cd35283e13f7087e2b34b1444b57a44c,"extra (outside n51-75): NativeRFQPool, Native codebase"
+Native,verifier,0x1e4b383c14d9001460c810565e770950629615ab,"extra (outside n51-75): NativeRFQPool, Native codebase"
+Native,verifier,0xb09c6075fd10c7ea8467de1f9819484a7f59e38e,"extra (outside n51-75): NativeRfqPool, Native codebase"
+Native,verifier,0x3907b42542f38ee7adac353d399f74e479d2e985,"extra (outside n51-75): NativeRouter, Native codebase"
+Native,verifier,0x497de8cb23ded14d9470598c10c860b532236d8d,"extra (outside n51-75): NativeRouter, Native codebase"
+Native,verifier,0x4be6a8507cdfa3595fd35e2cf822d9f7526b6d9a,"extra (outside n51-75): NativeRouter, Native codebase"
+Native,verifier,0x48a6fe0fa8dff6d290bd21ab6bcc1ddaeb9f2d0e,"extra (outside n51-75): NativeRfqPool, Native codebase"
+Native,verifier,0x5c0abf0f651613696a5c57efafc6ab59a460b32d,"extra (outside n51-75): NativeRouter, Native codebase"
+Native,verifier,0xd87f3e7407af16a22765b64a93709e124de46942,"extra (outside n51-75): NativeRfqPool, Native codebase"
+Native,verifier,0x7a27bbd83b5065eeff85411dfe048eaac9be2a9d,"extra (outside n51-75): NativeRouter, Native codebase"
+Native,verifier,0x6aac4f529bbda2cd1f797b4061e965aaadfdee16,"extra (outside n51-75): NativeRouter, Native codebase"
+Native,verifier,0xa74f2ac044d9efa1768d44b6b29e8da575e564d2,"extra (outside n51-75): NativePool, Native codebase"
+Native,verifier,0x3b0c1d9b5ec605e633322fc55a60e1bf85d6f19e,"extra (outside n51-75): NativeRouter, Native codebase"
+Native,verifier,0x8cedd7ba7d33975ecc25c08af7d3cae911dc337c,"extra (outside n51-75): NativeRouter, Native codebase"
+BitGo,verifier,0x0a1820f0ff7dc9fce0a4f0b589ee14ddae88233c,WalletSimple (BitGo code) deployed standalone by Wirex (eth-labels: Wirex 6)
+KyberSwap,verifier,0x4f1423cce26c09fb31d96eafe702fc5e22421f6a,"executor implementation (signed routes, callBytes 0xd9c45357; same selector set and CreateX deploy path as 0x0363f4...)"
+Swaap,verifier,0x4342b77fe3417bcb09d0a4383301b0dc733c755b,Swaap v2 SafeguardPool (quotes signed by Swaap signer)
+Alchemy,verifier,0x8e8e658e22b12ada97b402ff0b044d6a325013c7,Light Account v2 implementation
+Magpie,verifier,0xa6e941eab67569ca4522f70d343714ff51d571c4,MagpieRouterV3_1 (swapWithMagpieSignature)
+Clipper,verifier,0x655edce464cc797526600a462a8154650eee4b77,ClipperApproximateCaravelExchange pool (quotes signed by Clipper)
+Sorare,verifier,0xdb404188f3428f80fcac37a2ee7a3391f5d28c48,"unverified signature library deployed by Sorare: Deployer, called by Sorare contracts (Bulk Transfer etc.)"
+Chainlink VRF,verifier,0xd7f86b4b8cae7d942340ff628f82735b7a20893a,VRFCoordinatorV2_5 (ecrecover used as EC math trick in VRF proof check)
+LocalCoinSwap,verifier,0x0e87bf5286c4091e0eeb7814d802115dfbb4c4cd,LocalCoinSwapEthereumEscrow (relayer/party signatures)
+Decent,verifier,0x183e9b247521fe2149516c98ce2dd0e2367bb6fa,UTBFeeManager (Decent UTB fee quotes signed by Decent)
+Token.Store,verifier,0x1ce7ae555139c5ef5a57cc8d814a867ee6ee33d8,TokenStore exchange (user-signed orders)
+Hashflow,verifier,0x83a73b0c427dead5aa5f96e15c430fb766328510,"unverified HashflowPool implementation (tradeRFQm, tradeXChain, hTokens); pool signer per MM"
+Dapper,verifier,0x989a2ad9acaa8c4e50b2fc6b650d6e1809b9195b,Dapper Wallet CloneableWallet (invoke1CosignerSends)
+Symbiosis,verifier,0x7057ab3fb2bee9c18e0cde4240de4ff7f159e365,"BridgeV2 (synth-core), MPC-signed cross-chain requests"
+thirdweb,verifier,0x4cb2e48b5235c0d1fd7ad1e3f7d7ff829c5b9392,"TokenERC1155 prebuilt implementation (mintWithSignature), mostly MetaMask Penguin editions"
+Swaap,verifier,0x315a892a4d02c5c1169d5f0e4f7cb4130cc0d138,Swaap v2 SafeguardPool
+Argent,verifier,0x103675510a219bd84ce91d1bcb82ca194d665a09,Argent TransferManager module (owner/guardian signed relayed txs)
+Mimic,verifier,0xda17f000985b2795b7b6c48384ba877f317e7dc5,Mimic Finance v3 PriceOracle (signed price feeds)
+ParaSwap,verifier,0xe92b586627cca7a83dc919cc7127196d70f55a06,AugustusRFQ (maker-signed RFQ orders)
+Spire,verifier,0x8241e749d2b8066cf2f6d4b0eb3f261626815ff7,7702 TrustlessProposer-style delegate (onCall) of EOA 0xf2e3...14f8; EOA signs its own calls
+Bloom,verifier,0x7a75cb349d9a9d4c2d3eb8a22cb3090222d8557b,ECRecovery library used by Bloom AttestationLogic (same deployer)
+Pyth,verifier,0xa089a10d05ce37f4b99dc4f1824ba253434a779e,PythLazer (verifyUpdate)
+Axelar,verifier,0xe3b83f79fbf01b25659f8a814945ab82186a8ad0,AxelarAuthWeighted (validator set proofs)
+Swaap,verifier,0x5ee945d9bfa5ad48c64fc7acfed497d3546c0d03,"SafeguardPool, same Swaap deployer (extra, outside n76-100)"
+Swaap,verifier,0xa441cf75bcfb5833cb1ba7c93a0721ae9b292789,"SafeguardPool, same Swaap deployer (extra, outside n76-100)"
+Swaap,verifier,0xac4e8d8b3a48c3451d4d0e4a84e6e5ac52579d05,"SafeguardPool, same Swaap deployer (extra, outside n76-100)"
+Swaap,verifier,0x2aec83f5ed31a429f5366cca0d8cd8a1a643e5ee,"SafeguardPool, same Swaap deployer (extra, outside n76-100)"
+Swaap,verifier,0xf5ca5a74c6f9fc23880865d8702eaeda6e1f38b1,"SafeguardPool, same Swaap deployer (extra, outside n76-100)"
+Swaap,verifier,0x8e1b512b42b44cccd0ac3146d21730431019ac57,"SafeguardPool, same Swaap deployer (extra, outside n76-100)"
+Swaap,verifier,0xb3fd4bdae431d210aa4b7517d5b31150edbfe193,"SafeguardPool, same Swaap deployer (extra, outside n76-100)"
+Swaap,verifier,0xd61de733d67d7f1af90c460bc58239a89a788655,"SafeguardPool, same Swaap deployer (extra, outside n76-100)"
+Alchemy,verifier,0xc1b2fc4197c9187853243e6e4eb5a4af8879a1c0,"LightAccount, same Alchemy deployer (extra, outside n76-100)"
+Alchemy,verifier,0x5467b1947f47d0646704eb801e075e72aeae8113,"LightAccount, same Alchemy deployer (extra, outside n76-100)"
+Alchemy,verifier,0xae8c656ad28f2b59a196ab61815c16a0ae1c3cba,"LightAccount, same Alchemy deployer (extra, outside n76-100)"
+Alchemy,verifier,0x2c53d0bd33a60db8881c7b049df6fd762a1f059c,"LightAccount, same Alchemy deployer (extra, outside n76-100)"
+ZeroDev,verifier,0x1647d92d3c2d2305f3511a732c8183f3ec15a295,"Kernel ECDSAValidator (extra, outside n76-100)"
+ZeroDev,verifier,0x93513fb6ea522d47ed8595f1b5037bd88578a914,"Kernel ECDSAValidator (extra, outside n76-100)"
+ZeroDev,verifier,0xd9ab5096a832b9ce79914329daee236f8eea0390,"Kernel ECDSAValidator (extra, outside n76-100)"
+ZeroDev,verifier,0x448cbd4f6a4b37f6d941c93f389153c90a09e594,"Kernel ECDSAValidator (extra, outside n76-100)"
+Dapper,verifier,0x013eb0a9444922b2bab8a880d7d51a281defd759,"CloneableWallet, Dapper source (extra, outside n76-100)"
+Dapper,verifier,0x1c92e8721be2d7489bcbdaa2e428eed794c6d9a3,"CloneableWallet, Dapper source (extra, outside n76-100)"
+Dapper,verifier,0x24a8f5f8ce4499408cc63dbcc87808c6141233d4,"CloneableWallet, Dapper source (extra, outside n76-100)"
+Dapper,verifier,0x2b7c55a5aba0667eec775b3fac044fcc0387fd83,"CloneableWallet, Dapper source (extra, outside n76-100)"
+Dapper,verifier,0x2c92fce8cdfe1d663e27f1a1abfa82d2afe3f5ef,"CloneableWallet, Dapper source (extra, outside n76-100)"
+Dapper,verifier,0x2e5baa37a59168f16acc38e4f9a0c48092a17d22,"CloneableWallet, Dapper source (extra, outside n76-100)"
+Dapper,verifier,0x307c94e43baec99a1e2e183c25a06dc24c8c5087,"CloneableWallet, Dapper source (extra, outside n76-100)"
+Dapper,verifier,0x4a9bf5c8929a021a68544c7bb569cb468eac3bd8,"CloneableWallet, Dapper source (extra, outside n76-100)"
+Dapper,verifier,0x64424d34ac65079b91cc3c102085c7b720ce0e52,"CloneableWallet, Dapper source (extra, outside n76-100)"
+Dapper,verifier,0x64f0be43ede5c4ef225896c9bc00a125f472d529,"CloneableWallet, Dapper source (extra, outside n76-100)"
+Dapper,verifier,0x678e2da2e8be98c58dc54df92c6b88b5b52eabc8,"CloneableWallet, Dapper source (extra, outside n76-100)"
+Dapper,verifier,0x810a6903eb55fab03bd1071a33e15ec2b7e5ddfc,"CloneableWallet, Dapper source (extra, outside n76-100)"
+Dapper,verifier,0x90a3f2c68bdbafcabd4f5f74909d257591617a04,"CloneableWallet, Dapper source (extra, outside n76-100)"
+Dapper,verifier,0x90a4abf9678c33e5de655f68b231984a881a98b9,"CloneableWallet, Dapper source (extra, outside n76-100)"
+Dapper,verifier,0x93ca3c81b0975e7c58224b607968df544921ada7,"CloneableWallet, Dapper source (extra, outside n76-100)"
+Dapper,verifier,0x95d3a99f443f975c719f3241891831c8892d2cab,"CloneableWallet, Dapper source (extra, outside n76-100)"
+Dapper,verifier,0x9ccdf736e965620f857e828e43d79d4b859a7160,"CloneableWallet, Dapper source (extra, outside n76-100)"
+Dapper,verifier,0x9d379330152cc266ed8d5e37fed6580bce3ffa8c,"CloneableWallet, Dapper source (extra, outside n76-100)"
+Dapper,verifier,0xa981d84faeea786849e03f7f0310a476b7de4ce6,"CloneableWallet, Dapper source (extra, outside n76-100)"
+Dapper,verifier,0xacf66693dbb2f624df9077d97274b2acd6fd2c25,"CloneableWallet, Dapper source (extra, outside n76-100)"
+Dapper,verifier,0xb629720556ec95cdbd7645e57b2dd51f8c2b50f6,"CloneableWallet, Dapper source (extra, outside n76-100)"
+Dapper,verifier,0xbb6643e3982689c4e8fdbe8f5bd7239e075377dd,"CloneableWallet, Dapper source (extra, outside n76-100)"
+Dapper,verifier,0xc4d38e81e42989765ed7e0780f88c51bd6bcdc59,"CloneableWallet, Dapper source (extra, outside n76-100)"
+Dapper,verifier,0xc92df132c0588c3d337d2e70225a9e85f2338088,"CloneableWallet, Dapper source (extra, outside n76-100)"
+Dapper,verifier,0xca48c83b7b7bbb550eacf47fea184a34165d1e1d,"CloneableWallet, Dapper source (extra, outside n76-100)"
+Dapper,verifier,0xd9090985a3b224e4876964b8773a5d81b4de6289,"CloneableWallet, Dapper source (extra, outside n76-100)"
+Dapper,verifier,0xdbadd0786f0405b3f1c29593f3f400e1754723f0,"CloneableWallet, Dapper source (extra, outside n76-100)"
+Dapper,verifier,0xed69ac1cab88cc82ff417131bdc69d93427107b4,"CloneableWallet, Dapper source (extra, outside n76-100)"
+Dapper,verifier,0xeed1c24eabcf0d8c038dd23dac0a0e73d6df91d3,"CloneableWallet, Dapper source (extra, outside n76-100)"
+Dapper,verifier,0xeeff3793df0685d54805b8807d1fd63cc66f9c2f,"CloneableWallet, Dapper source (extra, outside n76-100)"
+Dapper,verifier,0xf7d5d1605f6ac766bdfb454bfa88d4b5cfd9b399,"CloneableWallet, Dapper source (extra, outside n76-100)"
+Dapper,verifier,0xf83dcc7c68fb3d40049935096594288641eadcea,"CloneableWallet, Dapper source (extra, outside n76-100)"
+Dapper,verifier,0xf946bcea25f1102314fe0a65d94a2f729418aef1,"CloneableWallet, Dapper source (extra, outside n76-100)"
+Argent,verifier,0x2b6d87f12b106e1d3fa7137494751566329d1045,"TransferManager, Argent authors in source (extra, outside n76-100)"
+Argent,verifier,0xaf1c9fc0588f3caf654c796b3ce83d74f477419c,"TransferManager, Argent authors in source (extra, outside n76-100)"
+Clipper,verifier,0xcc12532e95c2a6a4c53af153b9b739a3cc9218a7,"Clipper Caravel exchange (extra, outside n76-100)"
+Clipper,verifier,0xe7b0ce0526fbe3969035a145c9e9691d4d9d216c,"Clipper Caravel exchange (extra, outside n76-100)"
+Magpie,verifier,0x15392211222b46a0ea85a9a800830486d144848d,"MagpieRouterV3 (extra, outside n76-100)"
+Magpie,verifier,0x4d27c88ce58d54e17ef8f8e7e80332f639f43de1,"MagpieRouterV3 (extra, outside n76-100)"
+Decent,verifier,0xfe0855903e32953de8e63ff6585f3fb5a2b4deff,"UTBFeeManager, same Decent deployer (extra, outside n76-100)"
+Decent,verifier,0xb9e2dd148dac5a27d095a36d61bb1d800eaff292,"UTBFeeManager, same Decent deployer (extra, outside n76-100)"
+Decent,verifier,0x5cb6ae65d21a51da4ce1285d914c4e7775229e74,"UTBFeeManager, same Decent deployer (extra, outside n76-100)"
+Decent,verifier,0x96d50ca4fb5f96a5ab08f91ec96ca16637641cba,"UTBFeeManager, same Decent deployer (extra, outside n76-100)"
+Symbiosis,verifier,0x3e6a3ebbc9d88acc192221797ad90bf72d391778,"BridgeV2 synth-core, same deployer (extra, outside n76-100)"
+Axelar,verifier,0x228b92510130ec2e09c6d5645039c8cb834ad42d,"AxelarAuthWeighted (extra, outside n76-100)"
+Axelar,verifier,0x3d3c73e91b1b0c243f1437f2d8363b1d5b093bd0,"AxelarAuthWeighted (extra, outside n76-100)"
+Chainlink VRF,verifier,0xf0d54349addcf704f77ae15b96510dea15cb7952,"VRFCoordinator v1/v2 (extra, outside n76-100)"
+Chainlink VRF,verifier,0x271682deb8c4e0901d1a1550ad2e64d568e69909,"VRFCoordinator v1/v2 (extra, outside n76-100)"
+LocalCoinSwap,verifier,0x3bae89b27cc92c8f3fc97617cdd0f196e992e4b2,"LocalCoinSwapV2Escrow, same deployer (extra, outside n76-100)"
+thirdweb,verifier,0xbed3a39f346c42b67fee1c8916540d6d8fd86614,"TokenERC721/1155 prebuilt deployed by deployer.thirdweb.eth (extra, outside n76-100)"
+thirdweb,verifier,0x235e74dfa0d6b582530014c3f150d3a710022666,"TokenERC721/1155 prebuilt deployed by deployer.thirdweb.eth (extra, outside n76-100)"
+thirdweb,verifier,0x48eff4014cd676b6590f4043d7ae22c3dac9335b,"TokenERC721/1155 prebuilt deployed by deployer.thirdweb.eth (extra, outside n76-100)"
+thirdweb,verifier,0x42d3048b595b6e1c28a588d70366ccc2aa4db47b,"TokenERC721/1155 prebuilt deployed by deployer.thirdweb.eth (extra, outside n76-100)"
+thirdweb,verifier,0xb9eaeaaefa1cfd2f1252bf2e8d574b04f465d228,"TokenERC721/1155 prebuilt deployed by deployer.thirdweb.eth (extra, outside n76-100)"
+thirdweb,verifier,0xab1a1c03be678b5d55cec01322f7dac5a2bc7afc,"TokenERC721/1155 prebuilt deployed by deployer.thirdweb.eth (extra, outside n76-100)"
+thirdweb,verifier,0xe73c50cb9c5b378627ff625bb6e6725a4a5d65d2,"TokenERC721/1155 prebuilt deployed by deployer.thirdweb.eth (extra, outside n76-100)"
+thirdweb,verifier,0xb6986d9b0fb2a384870a2b2cfdfcd71eb12b3837,"TokenERC721/1155 prebuilt deployed by deployer.thirdweb.eth (extra, outside n76-100)"
+thirdweb,verifier,0xd85da690ef288a6976de0e85fb2aad512ebafbf7,"TokenERC721/1155 prebuilt deployed by deployer.thirdweb.eth (extra, outside n76-100)"
+thirdweb,verifier,0x5bde61ad16797cc1ec1109b985dde05fb8eccf54,"TokenERC721/1155 prebuilt deployed by deployer.thirdweb.eth (extra, outside n76-100)"
+thirdweb,verifier,0x8a4cd3549e548bbeeb38c16e041fff040a5acabd,"TokenERC721/1155 prebuilt deployed by deployer.thirdweb.eth (extra, outside n76-100)"
+MEV & market makers,verifier,0xbe4e645caaae7c1d0874bb8d1c8d337f31d79dd8,0xbee MM vault: older vault implementation: same signer 0xe9f191c0 and proxy creator 0xfc68e9b0
+Uniswap,verifier,0x3fc91a3afd70395cd496c647d5a6cc9d4b2b7fad,Uniswap Universal Router v1.2 (Etherscan tag; universal-router deploy-addresses)
+Uniswap,verifier,0x66a9893cc07d91d95644aedd05d03f95e1dba8af,Uniswap Universal Router v2 (V4) (Etherscan tag; Uniswap v4 deployments doc)
+Uniswap,verifier,0x7a250d5630b4cf539739df2c5dacb4c659f2488d,Uniswap V2 Router02 (Etherscan tag)
+Uniswap,verifier,0xef1c6e67703c7bd7107eed8303fbe6ec2554bf6b,Uniswap Universal Router v1 (Etherscan tag; universal-router deploy-addresses)
+Uniswap,verifier,0x68b3465833fb72a70ecdf485e0e4c7bd8665fc45,Uniswap V3 SwapRouter02 (Etherscan tag)
+Relay,verifier,0xccc88a9d1b4ed6b0eaba998850414b24f1c315be,Relay ApprovalProxy v3 (Etherscan tag; Relay docs contract list)
+Uniswap,verifier,0x6000da47483062a0d734ba3dc7576ce6a0b645c4,UniswapX ExclusiveDutchOrderReactor (Sourcify name; UniswapX mainnet reactor)
+LI.FI,verifier,0x89c6340b1a1f4b25d36cd8b063d49045caf3f818,LI.FI Permit2Proxy (Etherscan tag LI.FI: Permit2 Proxy 2)
+USDC,verifier,0x43506849d7c04f9138d1a2050bbf3a0c054402dd,USDC FiatTokenV2_2 implementation behind 0xa0b8 proxy (Sourcify name)
+0x Protocol,verifier,0x12459c951127e0c374ff9105dda097662a027093,0x Exchange v1 (Etherscan tag)
+Mayan,verifier,0xbc0663ef63add180609944c58ba7d4851890ca45,Mayan FulfillHelper (Etherscan tag Mayan: Fulfill Helper)
+Uniswap,verifier,0xe592427a0aece92de3edee1f18e0157c05861564,Uniswap V3 SwapRouter (Etherscan tag)
+MetaMask,verifier,0xdb9b1e94b5b69df7e401ddbede43491141047db3,MetaMask Delegation Framework DelegationManager (Sourcify name; known deployment)
+0x Protocol,verifier,0x70bf6634ee8cb27d04478f184b9b8bb13e5f4710,0x Settler v1.6 MainnetSettler (Etherscan tag)
+Morpho,verifier,0x6566194141eefa99af43bb5aa71460ca2dc90245,Morpho Bundler3 (Etherscan tag)
+USDC,verifier,0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48,USDC FiatTokenProxy (Etherscan tag Circle: USDC Token)
+1inch,verifier,0x1111111254fb6c44bac0bed2854e76f90643097d,1inch AggregationRouterV4 (Etherscan tag; tag lacks 1inch prefix)
+0x Protocol,verifier,0x7f54f05635d15cde17a49502fedb9d1803a3be8a,0x Settler MainnetSettler (Etherscan verified name; same paths as v1.6)
+Relay,verifier,0xbbbfd134e9b44bfb5123898ba36b01de7ab93d98,Relay v2 ApprovalProxy (Relay docs contract list; Relay deployer)
+Uniswap,verifier,0x4c82d1fbfe28c977cbb58d8c7ff8fcf9f70a2cca,Uniswap Universal Router v2.1.1 (Uniswap deployments docs)
+DEx.top,verifier,0x7600977eb9effa627d6bd0da2e5be35e11566341,DEx.top Dex2 exchange (Etherscan tag)
+Blockchain Cuties,verifier,0xd73be539d6b2076bab83ca6ba62dfe189abc6bbe,Blockchain Cuties core (Etherscan tag Old BC Token)
+0x Protocol,verifier,0xdf31a70a21a1931e02033dbba7deace6c45cfd0f,0x Settler MainnetSettler (Sourcify name; same paths as v1.6)
+Coinbase Commerce,verifier,0x1fa57f879417e029ef57d7ce915b0aa56a507c31,Coinbase Commerce Transfers (verified source; DefiLlama coinbase-commerce adapter)
+Coinbase Smart Wallet,verifier,0x00000110dcdedc9581cb5ecb8467282f2926534d,CoinbaseSmartWallet v1.1 implementation (Sourcify name; validateUserOp)
+Wibson,verifier,0x48819464877341cb7e0bbd91e0c268016ae5e6ad,Wibson data marketplace CryptoUtils (notary verdicts); Etherscan creator Wibson: Deployer
+Bancor,verifier,0xf20b9e713a33f61fa38792d2afaf1cd30339126a,BancorNetwork (convertForPrioritized2)
+0x Protocol,verifier,0x0d0e364aa7852291883c162b22d6d81f6355428f,0x MainnetSettler; Etherscan: 0x: Settler V1.7
+KyberSwap,verifier,0xd7a5c6b52756e795f680b0f7e0c2f21281dde6ef,"KyberSwap executor (callBytes), CreateX-deployed by EOA that admins KyberSwap Aggregation Executor"
+Uniswap,verifier,0xbd216513d74c8cf14cf4747e6aaa6420ff64ee9e,Uniswap V4 PositionManager (Etherscan label)
+Rarible,verifier,0xd07dc4262bcdbf85190c01c996b4c06a461d2430,RaribleToken ERC-1155 lazy-mint signer check; Etherscan: Rarible: RARI Token 3
+Gala,verifier,0xc664692f38d2528710edbb74f65db6599bc7dee6,"Gala(Chain) Bridge, verified source; bridgeIn authority sigs, bridgeOut of GALA/GalaMusic/GalaFilm"
+0x Protocol,verifier,0x207e1074858a7e78f17002075739ed2745dbaece,0x MainnetSettler; Etherscan: 0x: Mainnet Settler
+StarkEx,verifier,0x97aa9658cfe27d6382b71ff9e72d773615bd529e,"StarkEx TokensAndRamping facet shared by Sorare, rhino.fi and ImmutableX diamonds (l2beat discovery)"
+MegaCryptoPolis,verifier,0x28c35f7af9e63a36843a4938caf25380ffa114c4,unverified verifySignature contract; Etherscan creator MCP: Deployer (MegaCryptoPolis)
+Rarible,verifier,0x60f80121c31a0d46b5279700f9df786054aa5ee5,Rarible ERC-721 MintableToken; Etherscan: Rarible: RARI Token 2
+BitGo,verifier,0x5eae73d4d24b2922fe614d4f58018b34a7e20a83,WalletSimple (BitGo code) operated by Shakepay (Etherscan: Shakepay 5)
+Bancor,verifier,0x6690819cb98c1211a8e38790d6cd48316ed518db,BancorNetwork (convertForPrioritized2/3)
+CoW,verifier,0x60bf78233f48ec42ee3f101b9a05ec7878728006,CoW HooksTrampoline
+Safe,verifier,0x75cf11467937ce3f2f357ce24ffc3dbf8fd5c226,Safe4337Module (Sourcify name; validateUserOp for Safe accounts)
+0xUniverse,verifier,0x8d6b27b731567cd120cbd8dddfda534080974799,"unverified game contract (""Sector coordinates"" strings); Etherscan creator 0xUniverse: Deployer"
+LI.FI,verifier,0x26fc055eaf6a6df15502f2466990528ec55c857d,"LI.FI RelayFacet (verified), startBridgeTokensViaRelay quote signature"
+0x Protocol,verifier,0x5418226af9c8d5d287a78fbbbcd337b86ec07d61,0x MainnetSettler (Sourcify name); successor of Settler V1.7 block range
+SushiSwap,verifier,0xd9e1ce17f2641f24ae83637ab66a2cca9c378b9f,SushiSwap Router (UniswapV2Router02 fork); Etherscan: SushiSwap: Router
+CoW,verifier,0x01dcb88678aedd0c4cc9552b20f4718550250574,CoW HooksTrampoline (older deployment)
+deBridge,verifier,0xfe7de3c1e1bd252c67667b56347cabfc6df08df4,deBridge SignatureVerifier (verified; oracle submit for DeBridgeGate)
+Binance Wallet,verifier,0x471a8de3eec36775d230070f9704cc86bf0f360d,"UUPS swap vault impl; EIP-712 domain name ""binance w3w vault"" in bytecode"
+1inch,verifier,0x5f515f6c524b18ca30f7783fb58dd4be2e9904ec,"Unverified executor/resolver; Etherscan creator 1inch: Deployer 5, called via AggregationRouterV4 callBytes"
+Axie Infinity,verifier,0x37236cd05b34cc79d3715af2383e96dd7443dcf1,Old SLP token (checkpoint claims); Etherscan Small Love Potion: Old SLP Token; creator Axie Infinity: Deployer
+0x Protocol,verifier,0x4f833a24e1f95d70f028921e27040ca56e09ab0b,0x v2.0 Exchange; Etherscan 0x: Old Exchange v2.0
+AirSwap,verifier,0xc549a5c701cb6e6cbc091007a80c089c49595468,AirSwap Light (V3 Swap); Etherscan AirSwap: V3 DEX Light
+Pimlico,verifier,0x6666666666667849c56f2850848ce1c4da65c68b,"SingletonPaymasterV6, sibling of Pimlico V7 0x7777… and V8 0x8888…"
+Ambisafe,verifier,0xc3b2ae46792547a96b9f84405e36d0e07edcd05c,Unverified forwardOnBehalf/confirmAndForwardOnBehalf proxy; creator labeled Ambisafe Operations
+Chainlink CRE,verifier,0x0b93082d9b3c7c97facd250082899bacf3af3885,KeystoneForwarder (Chainlink CRE/Keystone workflow report forwarder; DON signatures)
+Galxe,verifier,0x75cda57917e9f73705dc8bcf8a6b2f99adbdc5a5,Galxe SpaceStationV2 (signed campaign claims); verified source name
+Terra Shuttle,verifier,0x9123077acafb3d743c68418304b2a11566cc1175,Shuttle bridge Minter; listed in terra-money/shuttle TERRA_ASSET.md; Etherscan Mirror Protocol: Minter
+OKX DEX,verifier,0x5035d128ef482276aa3bcce4307fff8961ba30f9,"PMMProtocol, EIP-712 name ""OKX Labs PMM Protocol"" in verified source"
+Socket,verifier,0xf1abf110d1b6ff0e2e8c05dd64fbf9eba4d8af98,SignatureVerifier from Socket DL source (Socket/Capacitor/Switchboard contracts)
+dYdX,verifier,0xcd81398895bea7ad9eff273aeffc41a9d83b4dad,dYdX Solo CanonicalOrders; creator dYdX: Deployer
+BitGo,verifier,0x63c880aab2e8aad1a571d38a70a79b6c4729c468,WalletSimple; Etherscan name tag BitGo: MultiSig 1
+0x Protocol,verifier,0xf48a3f7c0575c85cf4529aa220caf3c055773f1c,0x Settler (MainnetSettler) verified source
+Morpho,verifier,0x4095f064b8d3c3548a3bebfd0bbfd04750e30077,EthereumBundlerV2; Etherscan Morpho: ETH Bundler V2
+Blur,verifier,0x43d31a29bd80051bb1f6c922d7c699aa3dde88ec,Unverified contract holding ~20M BLUR (likely rewards claim); creator Blur: Deployer
+Memeland,verifier,0x319e9a7a3d4cf01625379e3c75ef7ae2e70960b2,MemecoinStaking for MEME token 0xb131f4a5… (Memeland); verified source name
+Loopring,verifier,0x90e978eaec76291fcda3c727d022c3589d74be43,Loopring Wallet V2 MetaTxLib (Loopring copyright in source); creator Loopring: Deployer 2
+Rarible,verifier,0xcd4ec7b66fbc029c116ba9ffb3e59351c20b5b06,ExchangeV1; Etherscan Rarible: Exchange 1
+Blur,verifier,0x031aa05da8bf778dfc36d8d25ca68cbb2fc447c6,BlurExchange impl behind proxy 0x1fed8eba…; proxy creator same as Blur.io: Marketplace
+Turnkey,verifier,0x000066a00056cd44008768e2af00696e19a30084,TKGasDelegate (7702 gas station); listed in tkhq/sdk gas-station config
+Chainlink Automation,verifier,0x6593c7de001fc8542bb1703532ee1e5aa0d458fd,KeeperRegistry2_1 (Chainlink Automation registry; OCR transmit signatures)
+OKX DEX,verifier,0x69a52a0570636ca391175ce619bbb9d348040bbc,DynamicRoute adapter from OKX DEX router source tree (contracts/8/adapter)
+Bitget Wallet,verifier,0xb141f554188cf306fde443f6e991949636f80e49,"Etherscan tag ""Bitget: Swap"" (Bitget Exchange); unverified, created by factory 0x85c7c1ac"
+Coinbase Smart Wallet,verifier,0x7702cb554e6bfb442cb743a7df23154544a7176c,EIP7702Proxy from base/eip-7702-proxy (README deployment address)
+Zama,verifier,0xc4a1a1bae73ca6aceb2faa62ce08bfabcd2323b6,Zama InputVerifier (Sourcify name; verifyInput)
+Lido,verifier,0xe42c659dc09109566720ea8b2de186c2be7d94d9,Lido WithdrawalQueueERC721 impl (Etherscan label); stETH/wstETH permit
+KyberSwap,verifier,0x4440854b2d02c57a0dc5c58b7a884562d875c0c4,"UniswapV4KEMHook, Etherscan ""KyberSwap: FairFlow Uniswap v4 Hook"""
+0x Protocol,verifier,0x666fedd4cdd4e890a5ad20e7b60975409435a64a,0x MainnetSettler (Sourcify name; execute via Permit2)
+Wormhole,verifier,0x87047526937246727e4869c5f76a347160e08672,Wormhole core Implementation (parseAndVerifyVM/guardian sets); same addr as Wormhole core on L2s
+Dfns,verifier,0xa34e1e389097409aa65ff374af50b402e4a8f5c3,DfnsSmartAccount (Sourcify name)
+Gala,verifier,0x9da2c7d27df3d81d5d0270dc388ac5682cd1f441,GalaTreasureChestClaimFee (Sourcify name; signed pay())
+Brave Frontier Heroes,verifier,0x604652c6a6e606669bdccde15519644b869a97a9,"BFHDailyActionV1, Etherscan label ""BFH: Daily Action V1"""
+Argent,verifier,0x10a0847c2d170008ddca7c3a688124f493630032,"RelayerManager, Etherscan tag ""Argent: Relayer Manager"""
+Bebop,verifier,0xbeb0009aca35087ce7ccf11637e24dd1aad3bf2a,BebopRouter (Sourcify name)
+BitGo,verifier,0x14633ea8d5d75f895dfb9d15fe82d0042e7ee042,BitGo WalletSimple copy (Sourcify name; sendMultiSig)
+Uniswap,verifier,0x23617e59a5925b2a4bf75d73ff6711cd0b29de85,"Etherscan ""Uniswap: Universal Router v2.1.2"", created by Uniswap V4: Deployer"
+BitGo,verifier,0x4e0a22606a1abaa857ec4958ae9b0b38451dff4a,BitGo WalletSimple copy (Etherscan verified WalletSimple; sendMultiSig)
+Allbridge,verifier,0x203e8785b4d4312c4152d0c42ba3fa8bd79086da,"Messenger, Etherscan ""Allbridge: Messenger (Allbridge Core)"", Allbridge deployer"
+0x Protocol,verifier,0x0889e9327b98d7d1be3c301a4585ff3330502c9a,0x MainnetSettler (Sourcify name; execute via Permit2)
+OpenAlexa,verifier,0x1788430620960f9a70e3dc14202a3a35dde1a316,"OAP token, Etherscan ""Open Alexa Protocol: OAP Token""; signed mint()"
+Bungee,verifier,0xae68b7117be0026cbd4366303f74eecbb19e4042,"Solver, Etherscan ""Socket: Solver (AUTO)"" (bungee.exchange)"
+Lykke,verifier,0x7ddf4ed06fe5ecc646fad19d257cd3f05a884d70,"unverified; created and called by ""Lykke: Deployer"" (transfer/cashout)"
+Dice2Win,verifier,0xd1ceeeefa68a6af0a5f6046132d986066c7f9426,Dice2Win (Sourcify name; placeBet)
+Switcheo,verifier,0xd6e266d0221a2e7909fb7f9fd45a84d217e909e7,Utils library of Switcheo BrokerV2; deployer created BrokerV2 / Switcheo Exchange V2
+Chainlink CRE,verifier,0xa68a99c6a80e2acf65d38f64ffac744ae51c8d96,Chainlink KeystoneForwarder (Sourcify name; DON-signed report())
+MEV & market makers,verifier,0x767c8bb1574bee5d4fe35e27e0003c89d43c5121,unverified assembly trading bot holding WETH; senders funded by an MEV bot address
+MEV & market makers,verifier,0xef6fc636a63859e08ad3479fe456262eed2e5042,"unverified bot-like contract, ~198k txs, memecoin dust; bulk-deploying creator"
+MEV & market makers,verifier,0x0bb7a4fdea32910038dec59c20ccae3a6e66b09f,"unverified MEV/arb bot, execute(address), swaps via Uniswap V4 and Ekubo"
+MEV & market makers,verifier,0x64f2095cc11e4726078f4a64d4279c7e7fb7e6ec,"unverified MEV/arb bot, execute(address), Uniswap V3 callbacks, holds many tokens"
+MEV & market makers,verifier,0xfbeedcfe378866dab6abbafd8b2986f5c1768737,private market-maker ERC-1271 contract (firm unknown)
+MEV & market makers,verifier,0x5cf33bab94f5daeabf04a7636856c951ed78ac07,private market-maker ERC-1271 contract (firm unknown)
