@@ -23,8 +23,8 @@ else
   # A TSV run. Adds the derived columns of analysis/to_parquet.sh; keep the two in sync.
   files() { for d in "$ROOT"/*/; do [ -f "$d/DONE" ] && ls "$d"$1-*.tsv.zst 2>/dev/null; done | sed "s/.*/'&'/" | paste -sd,; }
   cat >> "$INIT" <<SQL
-CREATE VIEW calls AS SELECT * FROM read_csv([$(files calls)],
-  delim='\t', header=true, types={'value': 'VARCHAR'});
+CREATE VIEW calls AS SELECT *, CASE WHEN length(output) = 66 THEN '0x' || right(output, 40) END AS signer
+  FROM read_csv([$(files calls)], delim='\t', header=true, types={'value': 'VARCHAR'});
 CREATE VIEW frames AS SELECT *, substr(input, 1, 10) AS selector, (length(input) - 2) // 2 AS input_len
   FROM read_csv([$(files frames)], delim='\t', header=true, types={'value': 'VARCHAR'});
 SQL

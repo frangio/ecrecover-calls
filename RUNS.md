@@ -16,7 +16,14 @@ Each run lists the collector commit its binary was built from, the exact command
 
 ## full-pq: Parquet copy of full
 
-- `/data/out/full-pq/` on the instance, written by `analysis/to_parquet.sh /data/out/full /data/out/full-pq`, newest range first. Each range's `DONE` is the original plus the converter's sha256. Started 2026-12-15 13:25 UTC as the systemd unit `parquet-full`, logging to `/data/parquet-full.log`; it reruns the converter every 5 minutes until `collect-full` stops, then once more.
+- `/data/out/full-pq/` on the instance, written by `analysis/to_parquet.sh` from `/data/out/full`. Each range's `DONE` is the original plus the converter's sha256, `8ea799d41269637aadc51933f8014a031557b7731c70c510094f4cc640cb206c`, the version committed with this entry: fixed column types, rows sorted by block, and the `signer` column.
+- Converted 2026-12-16 from 22:57 UTC as six systemd units, `parquet-sorted-0` to `-5`, logging to `/data/parquet-sorted.log`. Each converted every sixth range, through a directory of symlinks to them, into `/data/out/full-pq.new`, which then replaced `full-pq`. The output is the same as one run of the converter over all of `full`, which is:
+
+  ```sh
+  THREADS=4 MEMORY_LIMIT=14GB analysis/to_parquet.sh /data/out/full /data/out/full-pq
+  ```
+
+- Earlier conversions, replaced by this one: from 2026-12-15 13:25 UTC alongside the collection, with types inferred per range, so columns that were always empty in a range came out as text; and on 2026-12-16 at 18:48 UTC with fixed types but unsorted rows and no `signer`.
 
 ## recent2: the last 1,000,000 blocks, with logs
 
