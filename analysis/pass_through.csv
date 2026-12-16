@@ -1,0 +1,40 @@
+match,value,note
+verifier,0x000000000022d473030f116ddee9f6b43ac78ba3,Uniswap Permit2: checks signatures for the contract that calls it
+verifier,0x31c2f6fcff4f8759b3bd5bf0e1084a055615c768,Permit2 (not the canonical deployment)
+selector,0x1626ba7e,"isValidSignature(bytes32,bytes): ERC-1271, the signer's code checks for its caller"
+selector,0x20c13b0b,"isValidSignature(bytes,bytes): legacy ERC-1271"
+selector,0x6ccea652,"isValidSignatureNow(address,bytes32,bytes): external signature-checker library, such as USDC's"
+selector,0xd505accf,ERC-20 permit (EIP-2612)
+selector,0x8fcbaf0c,DAI-style permit
+selector,0xef55bec6,EIP-3009 receiveWithAuthorization
+selector,0x88b7ab63,"EIP-3009 receiveWithAuthorization, bytes signature (USDC v2.2)"
+selector,0x934f3a11,"Safe checkSignatures(bytes32,bytes,bytes): as a frame, only when a Safe checks a signature for another contract (ERC-1271)"
+selector,0xf855438b,"Safe 1.5 checkSignatures(address,bytes32,bytes), as above"
+selector,0x12fb68e0,"Safe checkNSignatures(bytes32,bytes,bytes,uint256), as above"
+selector,0x9fd5a6cf,"permit(address,address,uint256,uint256,bytes): EIP-2612 with a bytes signature (USDC v2.2 and others)"
+selector,0x7ac2ff7b,"permit(address,uint256,uint256,uint8,bytes32,bytes32): ERC-721 permit, such as Uniswap V3 NonfungiblePositionManager"
+selector,0x745a41bc,"permit(address,uint256,uint256,bytes): ERC-4494 NFT permit"
+selector,0xf51cc7dd,"permit(address,address,bool,uint256,uint8,bytes32,bytes32): ERC-721 operator permit (Angle VaultManager)"
+selector,0xd6e03cd4,"transferFromWithPermit(...): permit, then a pull by the spender"
+selector,0xc06dfe6c,approveBySig: permit-like approval
+selector,0xc237108f,EIP-3009 extension increaseAllowanceWithAuthorization
+selector,0xe1560fd3,EIP-3009 extension approveWithAuthorization
+selector,0xb0086095,EIP-3009 extension decreaseAllowanceWithAuthorization
+selector,0x2b67b570,"Permit2 permit(address,PermitSingle,bytes), for Permit2 forks not matched by address"
+selector,0x2a2d80d1,"Permit2 permit(address,PermitBatch,bytes), as above"
+selector,0x30f28b7a,"Permit2 permitTransferFrom, as above"
+selector,0xedd9444b,"Permit2 permitTransferFrom (batch), as above"
+selector,0x137c29fe,"Permit2 permitWitnessTransferFrom, as above"
+selector,0xfe8ec1a7,"Permit2 permitWitnessTransferFrom (batch), as above"
+selector,0x0b52d558,"delegationWithSig: Aave V3 debt token credit delegation, which the delegatee borrows on"
+selector,0x8069218f,"setAuthorizationWithSig: Morpho Blue authorization, which the authorized bundler acts on"
+selector,0x238a4d1e,"isValidSignature(address,bytes32,bytes): external signature-checker variant"
+selector,0x98ef1ed8,"isValidSig(address,bytes32,bytes): ERC-6492 validator"
+selector,0x76be4cea,"isValidSigImpl(address,bytes32,bytes,bool,bool): ERC-6492 validator, called by isValidSig"
+selector,0xf551e2ee,"isValidSignatureWithSender(address,bytes32,bytes): ERC-7579 validator module, answers for its account"
+selector,0x940d3840,"validateSignatureWithData(bytes32,bytes,bytes): ERC-7579 stateless validator (Rhinestone)"
+selector,0x97003203,"validateUserOp(PackedUserOperation,bytes32): ERC-7579/Kernel validator module, not the account's own three-argument validateUserOp"
+selector,0xfff35b72,"validateUserOp(UserOperation,bytes32): Biconomy validation module"
+selector,0x0ab8785f,"validateUserOp(uint32,...): Alchemy validation module"
+selector,0x0ccab7a1,"checkUserOpSignature: Kernel v3 signer module"
+selector,0x333daf92,"validateSignature(bytes32,bytes): Kernel v2 validator and similar modules, below the account's isValidSignature or validateUserOp"

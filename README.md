@@ -98,3 +98,41 @@ cd analysis/web
 ./fetch_data.sh ubuntu@<host> /data/out/analysis/verifiers-recent
 python3 -m http.server 8000
 ```
+
+### Pass-through frames
+
+The contract that called `0x01`, the verifier, is often not the one that relies on the signature. A token's `permit` checks a signature so that a router can spend the allowance, and a wallet's `isValidSignature` answers for the dapp that asked. `analysis/summary.sh` finds the consumer of each call: it walks up from the verifier's frame past every pass-through frame, and the first frame that is not pass-through is the consumer (the `app` column). If every frame up to the top-level call is pass-through, the top-level frame is the consumer. A proxy's frame that forwards the call to its implementation (by DELEGATECALL, with the same selector) is reported as the implementation, so the consumer, like the verifier, is always the code that ran: a `permit` sent straight to USDC names the USDC implementation, not its proxy. `analysis/pass_through.csv` lists the pass-through frames, by code address (`verifier`) or by function selector (`selector`). Its output has one row per distinct (block_number, verifier, verifier_selector, app, app_selector) in each range.
+
+**A frame is pass-through when the signature it checks is addressed to its caller, and the signer is a user or account rather than a key the frame's contract keeps.**
+
+1. **The signature is addressed to the caller.** One of these holds:
+   - The caller computed what was signed and asks the frame only "did this account sign this?". Examples: ERC-1271 `isValidSignature`, account validator modules, ERC-6492 validators, `isValidSignatureNow`.
+   - The signed message names the caller as the party being authorized. Examples: `permit` (the spender), Permit2 (the spender must be the caller), EIP-3009 `receiveWithAuthorization` (the recipient must be the caller), Aave `delegationWithSig` (the delegatee), Morpho `setAuthorizationWithSig` (the authorized party).
+2. **The signer is a user or account.** A contract that keeps its own set of valid signers, such as guardians, a committee, oracle keys or an operator key, is the consumer.
+
+Anything we can't place by reading its interface or code is a consumer.
+
+The test looks at the signed message, not at what the frame does afterwards: a permit records an allowance and Permit2 moves tokens, and both are pass-through because their message names the caller. It applies per function, not per call, so a permit a relayer submits for some other spender still counts as pass-through. These are consumers:
+
+- Seaport and other exchanges: an order is open to any filler and doesn't name the caller.
+- `delegateBySig` and `castVoteBySig`: the delegation or vote takes effect inside the token or governor, and no caller relies on it.
+- EIP-3009 `transferWithAuthorization`: anyone can submit it, and the token carries out the signer's own transfer.
+- An account's own `validateUserOp` and paymasters' `validatePaymasterUserOp`: they authorize their own execution or deposit.
+- ERC-2771 forwarders: the contract that relies on the check is the forwarded call's target, below the forwarder, so walking up would land on the relayer.
+- Wormhole, Hyperlane, Axelar, Pyth, Taiko SGX, Seaport's SignedZone and other committee or oracle verifiers: the signers are their own keys.
+
+Build the summary table from a Parquet run, then open the notebook. `summary.sh` rebuilds only ranges whose `DONE` file names another version of the script or of the rules, so rerun it after editing `pass_through.csv` or as ranges are converted (a full rebuild takes about 4 minutes on the i4i.4xlarge):
+
+```sh
+analysis/summary.sh /data/out/<name>-pq analysis/pass_through.csv /data/out/<name>-summary
+```
+
+### The notebook
+
+`analysis/explore.py` is a [marimo](https://marimo.io) notebook over the summary table. It ranks groups by the blocks in which they call `0x01`, drilling into their verifiers and selectors, and ranks the consumers' groups the same way, with the share of each that reached `0x01` through a pass-through frame. Both use the rules in `analysis/groups.csv`, applied to the verifier or to the consumer; the notebook watches the file and regroups in seconds when it changes. It also samples every fifth range to count signatures submitted by their own signer (`tx.origin`) against relayed ones. Its docstring lists the inputs:
+
+```sh
+SUMMARY=/data/out/<name>-summary PQ=/data/out/<name>-pq SOURCIFY=/data/sourcify \
+NAMES=/data/out/analysis/verifiers-full ETH_LABELS=/data/out/analysis/eth_labels.csv \
+GROUP_RULES=analysis/groups.csv marimo edit analysis/explore.py
+```
