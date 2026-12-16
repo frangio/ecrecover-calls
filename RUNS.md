@@ -25,6 +25,18 @@ Each run lists the collector commit its binary was built from, the exact command
 
 - Earlier conversions, replaced by this one: from 2026-12-15 13:25 UTC alongside the collection, with types inferred per range, so columns that were always empty in a range came out as text; and on 2026-12-16 at 18:48 UTC with fixed types but unsorted rows and no `signer`.
 
+## Published data
+
+- `https://pub-eb693167187445fc98ad57d0703be94a.r2.dev/v1/`, the public URL of the Cloudflare R2 bucket `ecrecover-data`: `calls`, `frames` and `logs` from `full-pq`, one file per range, with `manifest.csv`, the DuckLake catalog `ecrecover.ducklake`, and `README.md` from `infra/dataset-card.md`.
+- Published from the instance as the systemd unit `publish-r2`, logging to `/data/publish.log`, with the R2 token in `/data/publish/r2.env`:
+
+  ```sh
+  infra/publish.sh r2:ecrecover-data/v1 https://pub-eb693167187445fc98ad57d0703be94a.r2.dev/v1 \
+    calls=/data/out/full-pq frames=/data/out/full-pq logs=/data/out/full-pq
+  ```
+
+- Rerun it after reconverting: it uploads only changed files and rebuilds the manifest and catalog.
+
 ## recent2: the last 1,000,000 blocks, with logs
 
 - Blocks 25,622,393 to 26,622,392, in 50,000-block ranges, like `recent`, with the `logs` table added.
