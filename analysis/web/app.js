@@ -1,6 +1,6 @@
 // Renders data/groups.json and data/totals.json, written by analysis/verifiers.sql, and
 // data/names.json and data/signatures.json, written by analysis/sourcify_names.sql and
-// analysis/method_ids.py, and data/eth_labels.json, written by analysis/eth_labels.py. Groups drill into their verifiers, verifiers into their selectors.
+// analysis/method_ids.py. data/eth_labels.json is also written by analysis/verifiers.sql. Groups drill into their verifiers, verifiers into their selectors.
 {
   const PAGE = 200
   const fmt = (n) => n.toLocaleString('en-US')
@@ -20,7 +20,11 @@
     return n?.name ? `<span title="${esc(n.fully_qualified_name)}">${esc(n.name)}</span>` : '<span class="muted">—</span>'
   }
   // eth-labels name tags, one per line, with the label slug on hover.
-  const labelsHtml = (a) => (ethLabels.get(a) || []).map((l) => `<span title="${esc(l.label)}">${esc(l.name_tag || l.label)}</span>`).join('<br>') || '<span class="muted">—</span>'
+  const labelsHtml = (a) => {
+    const tags = new Map()
+    for (const l of ethLabels.get(a) || []) tags.set(l.name_tag || l.label, [...(tags.get(l.name_tag || l.label) || []), l.label])
+    return [...tags].map(([t, slugs]) => `<span title="${esc(slugs.join(', '))}">${esc(t)}</span>`).join('<br>') || '<span class="muted">—</span>'
+  }
   // An address followed by its Sourcify contract name in parentheses, when it has one.
   const addrName = (a) => {
     const n = names.get(a)
