@@ -13,10 +13,12 @@
   .small { font-size: 12px; }
   .mono { font-family: ui-monospace, monospace; font-size: 12px; }
   .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .pct { display: inline-block; width: 7ch; text-align: left; }
   .controls { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin: 16px 0 8px; }
-  input[type=search] { font: inherit; padding: 4px 8px; border: 1px solid var(--border); border-radius: 6px; background: transparent; color: inherit; width: 280px; max-width: 100%; }
+  select { font: inherit; padding: 3px 6px; border: 1px solid var(--border); border-radius: 6px; background: transparent; color: inherit; }
+  input[type=search] { font: inherit; padding: 4px 8px; border: 1px solid var(--border); border-radius: 6px; background: transparent; color: inherit; width: 340px; max-width: 100%; }
   /* Fixed column widths, so expanding a row doesn't move the columns. */
-  table { border-collapse: collapse; width: 100%; table-layout: fixed; }
+  table { border-collapse: collapse; width: 100%; min-width: 800px; table-layout: fixed; }
   td { overflow-wrap: anywhere; }
   .mono { white-space: nowrap; }
   th, td { padding: 4px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
@@ -30,6 +32,8 @@
   td.key { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   tr.toggle { cursor: pointer; }
   tr.sub td { font-size: 12px; padding-top: 2px; padding-bottom: 2px; }
+  /* Counts keep the table's font size, so they line up with the group rows'. */
+  tr.sub td.num { font-size: 13px; }
   tr.lvl1 td:nth-child(2) { padding-left: 22px; }
   tr.lvl2 td:nth-child(2) { padding-left: 44px; }
   tr.subhead td { color: var(--muted); }
@@ -43,19 +47,24 @@
 <h1>Who calls ecrecover</h1>
 <p class="muted small" id="scope"></p>
 <p class="muted small">
-  Each call to <span class="mono">0x01</span> is in one group, set by the rules in analysis/groups.csv; a call no rule
-  matches is in the group named by its verifier. Verifier: the code address of the frame that called
-  <span class="mono">0x01</span> (the implementation under DELEGATECALL, the delegate for an EIP-7702 account).
-  Blocks: the number of blocks with at least one such call, as a share of all blocks in the range; for a verifier,
-  of its group's blocks; for a selector, of its verifier's blocks.
+  Verifier: the code address of the frame that called <span class="mono">0x01</span> (the implementation under
+  DELEGATECALL, the delegate for an EIP-7702 account). Consumer: the contract that relies on the signature, found by
+  walking up from the verifier past pass-through frames such as permits, Permit2 and ERC-1271 (README, Pass-through
+  frames). Each call is in one group, set by the first rule in analysis/groups.csv that matches its verifier or
+  consumer, or else the group named by that address. Blocks: the number of blocks with at least one such call, as a
+  share of all blocks in the range; for a verifier or consumer, of its group's blocks; for a selector, of its
+  verifier's or consumer's blocks. Last year: the same, counted in the last 2,628,000 blocks of the data (365 days at
+  12 seconds a block, so a slightly longer time span when slots were missed).
 </p>
 <div class="controls">
+  <select id="view"><option value="verifier">Groups of verifiers</option><option value="consumer">Groups of consumers</option></select>
   <input type="search" id="q" placeholder="Filter by group, name, address or selector">
   <span class="muted small" id="count"></span>
 </div>
 <div class="wrap">
 <table>
-  <colgroup><col style="width: 5%"><col style="width: 15%"><col style="width: 30%"><col style="width: 32%"><col style="width: 18%"></colgroup>
+  <!-- The number columns get a fixed width that fits a count and its share on one line; the rest share what is left. -->
+  <colgroup><col style="width: 56px"><col style="width: 20%"><col><col><col style="width: 170px"><col style="width: 170px"></colgroup>
   <thead><tr id="head"></tr></thead>
   <tbody id="body"></tbody>
 </table>

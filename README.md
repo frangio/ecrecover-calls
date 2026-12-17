@@ -83,7 +83,7 @@ We used an AWS i4i.4xlarge (16 vCPU, 128 GB RAM, 3.4 TB instance-store NVMe) wit
 
 `analysis/to_parquet.sh` copies a run's finished ranges to Parquet, newest first, adding `frames.selector`, `frames.input_len` and `logs.topic0` so queries can skip the calldata and topic strings. Rerun it as ranges finish; it converts only new ones. `analysis/ddb.sh` opens either form, and gives TSV runs the same derived columns. Queries are about 20 times faster on Parquet.
 
-`analysis/verifiers.sql` puts each call of a run in a group, set by the first rule in `analysis/groups.csv` that matches (by verifier address, by the calling frame's selector, or by a prefix of the verifier's Etherscan name tag), or else the group named by its verifier, the code address of the frame that called `0x01`. It writes `groups.json`, with each group's verifiers and each verifier's selectors, and `totals.json`. `analysis/sourcify_names.sql` names each verifier from Sourcify's export (`infra/fetch_sourcify.sh`) and each selector of its calling frames from its verified ABI, writing `names.json` and `signatures.json`. `analysis/method_ids.py` then recompiles the verified Solidity verifiers that have a selector their ABI doesn't name, with their exact solc version and settings, and adds those names: the ABI misses or misnames external library functions. `analysis/eth_labels.py` writes the mainnet [eth-labels](https://github.com/dawsbot/eth-labels) name tags (an MIT-licensed copy of Etherscan's, at a pinned commit) to a CSV, which `verifiers.sql` reads for its name-tag rules and to write `eth_labels.json` for the page. `analysis/web/` is a static page over those five files: a ranked, sortable table of groups with the number of blocks in which they call `0x01` and that number's share of all blocks in the range. A group opens into its verifiers, and a verifier into the selectors of its calling frames, with their signatures.
+`analysis/verifiers.sql` puts each call of a run in a group, set by the first rule in `analysis/groups.csv` that matches (by verifier address, by the calling frame's selector, or by a prefix of the verifier's Etherscan name tag), or else the group named by its verifier, the code address of the frame that called `0x01`. It writes `groups.json`, with each group's verifiers and each verifier's selectors, and `totals.json`; the steps below use `groups.json` for its list of verifiers and their selectors. `analysis/sourcify_names.sql` names each verifier from Sourcify's export (`infra/fetch_sourcify.sh`) and each selector of its calling frames from its verified ABI, writing `names.json` and `signatures.json`. `analysis/method_ids.py` then recompiles the verified Solidity verifiers that have a selector their ABI doesn't name, with their exact solc version and settings, and adds those names: the ABI misses or misnames external library functions. `analysis/eth_labels.py` writes the mainnet [eth-labels](https://github.com/dawsbot/eth-labels) name tags (an MIT-licensed copy of Etherscan's, at a pinned commit) to a CSV, which `verifiers.sql` reads for its name-tag rules. The report page (below) reads the CSV, `names.json` and `signatures.json`.
 
 ```sh
 # on the collection machine
@@ -93,10 +93,6 @@ VERIFIERS_OUT=/data/out/analysis/verifiers-recent GROUP_RULES=analysis/groups.cs
   analysis/ddb.sh /data/out/recent < analysis/verifiers.sql
 VERIFIERS_OUT=/data/out/analysis/verifiers-recent SOURCIFY=/data/sourcify duckdb < analysis/sourcify_names.sql
 python3 -I analysis/method_ids.py /data/out/analysis/verifiers-recent
-# where the page is served
-cd analysis/web
-./fetch_data.sh ubuntu@<host> /data/out/analysis/verifiers-recent
-python3 -m http.server 8000
 ```
 
 ### Pass-through frames
@@ -121,18 +117,19 @@ The test looks at the signed message, not at what the frame does afterwards: a p
 - ERC-2771 forwarders: the contract that relies on the check is the forwarded call's target, below the forwarder, so walking up would land on the relayer.
 - Wormhole, Hyperlane, Axelar, Pyth, Taiko SGX, Seaport's SignedZone and other committee or oracle verifiers: the signers are their own keys.
 
-Build the summary table from a Parquet run, then open the notebook. `summary.sh` rebuilds only ranges whose `DONE` file names another version of the script or of the rules, so rerun it after editing `pass_through.csv` or as ranges are converted (a full rebuild takes about 4 minutes on the i4i.4xlarge):
+Build the summary table from a Parquet run, then serve the report page. `summary.sh` rebuilds only ranges whose `DONE` file names another version of the script or of the rules, so rerun it after editing `pass_through.csv` or as ranges are converted (a full rebuild takes about 4 minutes on the i4i.4xlarge):
 
 ```sh
 analysis/summary.sh /data/out/<name>-pq analysis/pass_through.csv /data/out/<name>-summary
 ```
 
-### The notebook
+### The report page
 
-`analysis/explore.py` is a [marimo](https://marimo.io) notebook over the summary table. It ranks groups by the blocks in which they call `0x01`, drilling into their verifiers and selectors, and ranks the consumers' groups the same way, with the share of each that reached `0x01` through a pass-through frame. Both use the rules in `analysis/groups.csv`, applied to the verifier or to the consumer; the notebook watches the file and regroups in seconds when it changes. It also samples every fifth range to count signatures submitted by their own signer (`tx.origin`) against relayed ones. Its docstring lists the inputs:
+`analysis/web/serve.py` serves `analysis/web/` over the summary table: a ranked, sortable table of groups, with the number of blocks in which they call `0x01` and that number's share of all blocks in the range, and the same count over the last year, estimated as the last 2,628,000 blocks of the data (365 days at 12 seconds a block). A group opens into its verifiers or consumers, with their contract names and Etherscan labels, and each of those into its selectors, with their signatures. A switch chooses between groups of verifiers and groups of consumers; both use the rules in `analysis/groups.csv`, applied to the verifier or to the consumer. The server loads the table into memory at start (about 30 seconds on the i4i.4xlarge; on a small machine, set `DB` and `MEMORY_LIMIT` to keep it on disk, which takes about 4 minutes) and regroups within seconds when `groups.csv` changes, and the page refreshes itself when the rules or its own files change. It reads contract names and signatures from two small tables `analysis/sourcify_min.sql` extracts from Sourcify's export, so it doesn't need the export itself. Its docstring lists the inputs:
 
 ```sh
-SUMMARY=/data/out/<name>-summary PQ=/data/out/<name>-pq SOURCIFY=/data/sourcify \
-NAMES=/data/out/analysis/verifiers-full ETH_LABELS=/data/out/analysis/eth_labels.csv \
-GROUP_RULES=analysis/groups.csv marimo edit analysis/explore.py
+(mkdir -p /data/out/analysis/sourcify-min && cd /data/out/analysis/sourcify-min && SOURCIFY=/data/sourcify duckdb < $OLDPWD/analysis/sourcify_min.sql)
+SUMMARY=/data/out/<name>-summary SOURCIFY_MIN=/data/out/analysis/sourcify-min NAMES=/data/out/analysis/verifiers-full \
+ETH_LABELS=/data/out/analysis/eth_labels.csv GROUP_RULES=analysis/groups.csv \
+python3 analysis/web/serve.py 8000
 ```

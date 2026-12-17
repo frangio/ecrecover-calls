@@ -1,4 +1,4 @@
--- Groups the calls to 0x01, for analysis/web. Run with:
+-- Groups the calls to 0x01; analysis/sourcify_names.sql and analysis/method_ids.py read its groups.json. Run with:
 --   VERIFIERS_OUT=<dir> GROUP_RULES=analysis/groups.csv ETH_LABELS=<eth_labels.py output> analysis/ddb.sh <out-root> < analysis/verifiers.sql
 -- Writes groups.json, totals.json and eth_labels.json to $VERIFIERS_OUT.
 --
