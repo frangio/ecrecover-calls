@@ -37,6 +37,13 @@ Each run lists the collector commit its binary was built from, the exact command
 
 - Rerun it after reconverting: it uploads only changed files and rebuilds the manifest and catalog.
 
+## Derived data snapshot 2026-12-17
+
+- `https://ecrecover.frangio.lol/analysis/2026-12-17/`, 1,071 files listed in its `SHA256SUMS`; fetch with `infra/fetch_analysis.sh`. Uploaded with rclone from copies of the instance's files whose sha256 matched.
+- `full-summary`: all 533 ranges of `full-pq`, built 2026-12-16 22:43 UTC by `analysis/summary.sh` at commit `ef032cc` with `analysis/pass_through.csv` at the same commit (39 rules). Each range's `DONE` records both sha256s.
+- `verifiers-full`: built 2026-12-15 17:00 UTC, while the full collection was still running, so it covers only blocks 14,772,393 to 26,622,392. Verifiers seen only in earlier blocks have no entry; the report page falls back to `sourcify-min` for their names.
+- `sourcify-min` and the names in `verifiers-full`: Sourcify's export downloaded 2026-12-14 23:11 to 23:26 UTC. `eth_labels.csv`: eth-labels commit `d9b21ae`.
+
 ## recent2: the last 1,000,000 blocks, with logs
 
 - Blocks 25,622,393 to 26,622,392, in 50,000-block ranges, like `recent`, with the `logs` table added.

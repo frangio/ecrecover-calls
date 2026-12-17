@@ -133,3 +133,23 @@ SUMMARY=/data/out/<name>-summary SOURCIFY_MIN=/data/out/analysis/sourcify-min NA
 ETH_LABELS=/data/out/analysis/eth_labels.csv GROUP_RULES=analysis/groups.csv \
 python3 analysis/web/serve.py 8000
 ```
+
+### Derived data
+
+The derived tables live in the same bucket as the published data, as dated snapshots under `https://ecrecover.frangio.lol/analysis/<date>/`, outside `v1/` and its catalog. Each snapshot has a `SHA256SUMS` listing every file. `infra/fetch_analysis.sh <dir>` downloads the latest snapshot (2026-12-17, about 850 MB, no credentials needed) and checks every file, giving the inputs of the report page and of further analysis:
+
+| Path | What | Made by |
+|---|---|---|
+| `full-summary/<start>-<end>/summary.parquet` | The summary table, with each range's `DONE` | `analysis/summary.sh` with `analysis/pass_through.csv` |
+| `verifiers-full/names.json`, `signatures.json` | Verifier contract names, and selector signatures including recompiled library functions | `analysis/sourcify_names.sql`, `analysis/method_ids.py` |
+| `sourcify-min/names.parquet`, `signatures.parquet` | Every mainnet contract name and every signature in Sourcify's export of 2026-12-14 | `analysis/sourcify_min.sql` |
+| `eth_labels.csv` | Etherscan name tags from eth-labels | `analysis/eth_labels.py` |
+
+```sh
+infra/fetch_analysis.sh ~/ecrecover-analysis
+D=~/ecrecover-analysis
+SUMMARY=$D/full-summary SOURCIFY_MIN=$D/sourcify-min NAMES=$D/verifiers-full ETH_LABELS=$D/eth_labels.csv \
+GROUP_RULES=analysis/groups.csv DB=/tmp/report.duckdb MEMORY_LIMIT=8GB python3 analysis/web/serve.py 8000
+```
+
+Everything here can be rebuilt from the published Parquet tables and Sourcify's export with the scripts named in the table, in about an hour on the i4i.4xlarge, mostly downloads; the names would then come from a newer Sourcify snapshot. Upload a new snapshot under a new date rather than replacing one, and record it in RUNS.md.
