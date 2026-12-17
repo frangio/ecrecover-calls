@@ -27,11 +27,11 @@ Each run lists the collector commit its binary was built from, the exact command
 
 ## Published data
 
-- `https://pub-eb693167187445fc98ad57d0703be94a.r2.dev/v1/`, the public URL of the Cloudflare R2 bucket `ecrecover-data`: `calls`, `frames` and `logs` from `full-pq`, one file per range, with `manifest.csv`, the DuckLake catalog `ecrecover.ducklake`, and `README.md` from `infra/dataset-card.md`.
+- `https://ecrecover.frangio.lol/v1/`, the custom domain of the Cloudflare R2 bucket `ecrecover-data`: `calls`, `frames` and `logs` from `full-pq`, one file per range, with `manifest.csv`, the DuckLake catalog `ecrecover.ducklake`, and `README.md` from `infra/dataset-card.md`.
 - Published from the instance as the systemd unit `publish-r2`, logging to `/data/publish.log`, with the R2 token in `/data/publish/r2.env`:
 
   ```sh
-  infra/publish.sh r2:ecrecover-data/v1 https://pub-eb693167187445fc98ad57d0703be94a.r2.dev/v1 \
+  infra/publish.sh r2:ecrecover-data/v1 https://ecrecover.frangio.lol/v1 \
     calls=/data/out/full-pq frames=/data/out/full-pq logs=/data/out/full-pq
   ```
 
