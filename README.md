@@ -1,39 +1,238 @@
-# EIP-8151 downstream breakage
+# Ethereum mainnet `ecrecover` calls
 
-EIP-8151 restricts `ecrecover` for accounts that have code. This repository collects every call to the ecrecover precompile on Ethereum mainnet, so we can find the applications that would break and triage them. Every number we report should name the run in [RUNS.md](RUNS.md) and the query that produced it.
+Every call to the `ecrecover` precompile (`0x0000000000000000000000000000000000000001`, or `0x01`) on Ethereum mainnet from block 1 through block 26,622,392 (archive snapshot from 2026-12-13 UTC), together with every call frame enclosing a call to `0x01` and every event emitted by those frames. We collected this dataset to find and triage the applications that [EIP-8151](https://eips.ethereum.org/EIPS/eip-8151), which restricts `ecrecover` for accounts that have code, would break.
 
-The write-ups are Amp artifacts: the [breakage summary](https://ampcode.com/artifacts/eip-8151-breakage-summary-6b78a6a3-19c0-49be-a743-10edea35e591), the [triage plan](https://ampcode.com/artifacts/eip-8151-triage-plan-cf46c105-4371-42c9-8795-18fba959f404), and the [collector design](https://ampcode.com/artifacts/ecrecover-collector-design-f132b729-86a3-428b-9f10-f1144c72d26b).
+The published Parquet tables, manifest, and DuckLake catalog are publicly hosted at `https://ecrecover.frangio.lol/v1/` under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Every number reported in this repository names its run in [RUNS.md](RUNS.md) and the query that produced it.
+
+## Published dataset
+
+All counts below come from the `Published data` release of run `full-pq` (converted from run `full` in [RUNS.md](RUNS.md)). Each table is split into 533 contiguous block-range Parquet files: `1-22392` first, then 532 ranges of 50,000 blocks each through `26572393-26622392`.
+
+| Table | Rows | Size | Files (empty) | First non-empty block | One row per |
+|---|---:|---:|---:|---:|---|
+| `calls` | 425,381,252 | 51.47 GB (47.93 GiB) | 533 (13) | 146,675 | Call to precompile `0x01` |
+| `frames` | 487,561,872 | 98.37 GB (91.62 GiB) | 533 (14) | 594,933 | Call or create frame with a `0x01` call beneath it |
+| `logs` | 331,316,287 | 20.99 GB (19.55 GiB) | 533 (19) | 594,933 | Event emitted directly by a frame in `frames` |
+| **Total** | **1,244,259,411** | **170.83 GB (159.10 GiB)** | **1,599 (46)** | | |
+
+Reproduce these counts from `manifest.csv` and `ecrecover.ducklake`:
+
+```sql
+-- Row counts, sizes, and file counts (run `full-pq` / `Published data` in RUNS.md)
+SELECT table_name,
+       count(*) AS files,
+       count(*) FILTER (rows = 0) AS empty_files,
+       sum(rows) AS rows,
+       sum(bytes) AS bytes,
+       round(sum(bytes) / 1e9, 2) AS gb,
+       round(sum(bytes) / (1024.0 ^ 3), 2) AS gib
+FROM read_csv('https://ecrecover.frangio.lol/v1/manifest.csv')
+GROUP BY ROLLUP (table_name)
+ORDER BY table_name NULLS LAST;
+
+-- First non-empty block per table (run `full-pq` / `Published data` in RUNS.md; run against downloaded ecrecover.ducklake)
+SELECT t.table_name, s.min_value AS first_block, s.max_value AS last_block
+FROM ducklake_table_column_stats s
+JOIN ducklake_table t USING (table_id)
+JOIN ducklake_column c USING (table_id, column_id)
+WHERE c.column_name = 'block_number'
+ORDER BY t.table_name;
+```
+
+The Cloudflare R2 bucket has no anonymous directory listing, so `ecrecover.ducklake` and `manifest.csv` are how readers find the data files:
+
+| URL | Description |
+|---|---|
+| `https://ecrecover.frangio.lol/v1/README.md` | Published dataset card (built from `infra/dataset-card.md` by `infra/publish.sh`) |
+| `https://ecrecover.frangio.lol/v1/ecrecover.ducklake` | Read-only [DuckLake](https://ducklake.select) catalog (built with DuckDB v2.0.1) storing per-file column statistics over the public Parquet URLs |
+| `https://ecrecover.frangio.lol/v1/manifest.csv` | Index of all 1,599 Parquet files (`table_name,range,url,rows,bytes,collector_commit,converter_sha256,sha256`) |
+| `https://ecrecover.frangio.lol/v1/<table>/<first>-<last>.parquet` | Zstd-compressed Parquet file for one block range; empty ranges are valid 0-row Parquet files with the full schema |
+
+## Querying and downloading
+
+DuckDB installs the `ducklake` extension automatically on first use. Attaching `ecrecover.ducklake` lets DuckDB prune files by `block_number` before opening any Parquet file over HTTPS:
+
+```sql
+ATTACH 'ducklake:https://ecrecover.frangio.lol/v1/ecrecover.ducklake' AS ecrecover (READ_ONLY);
+USE ecrecover;
+```
+
+Three habits make remote queries much faster:
+
+1. Filter on `block_number` on every table in a join. Repeating `block_number BETWEEN ...` on both `calls` and `frames` lets DuckLake skip files on both sides instead of scanning all 533 files of `frames`.
+2. Avoid `SELECT *` when you do not need raw calldata or log payloads. In the head range `26572393-26622392` (`full-pq` in [RUNS.md](RUNS.md)), `calls.input` is 76.9% of compressed column bytes, `frames.input` is 90.9%, and `logs.topics` plus `logs.data` are 93.4% (query in `infra/dataset-card.md`). Reading `signer`, `selector`, `input_len`, and `topic0` instead skips most bytes.
+3. Filter with exact equality on bloom-filtered columns. Dictionary-encoded columns (`code_address`, `caller`, `tx_origin`, `tx_to`, `signer`, `selector`, `topic0`, `code_hash`, and `block_number`) carry per-row-group bloom filters. `frames.input`, `frames.gas_limit`, `frames.gas_left`, `logs.topics`, and `logs.data` have no bloom filters.
+
+Example queries:
+
+```sql
+-- Top verifiers in the last 100,000 blocks, ranked by distinct blocks
+SELECT code_address AS verifier,
+       count(*) AS calls,
+       count(DISTINCT block_number) AS blocks
+FROM calls
+WHERE block_number > 26522392
+GROUP BY verifier
+ORDER BY blocks DESC
+LIMIT 20;
+
+-- Top (verifier, selector) pairs in a block window
+SELECT c.code_address AS verifier, f.selector, count(*) AS calls
+FROM calls c
+JOIN frames f
+  ON f.block_number = c.block_number
+ AND f.tx_index = c.tx_index
+ AND f.frame_seq = c.parent_seq
+WHERE c.block_number BETWEEN 26572393 AND 26622392
+  AND f.block_number BETWEEN 26572393 AND 26622392
+GROUP BY ALL
+ORDER BY calls DESC
+LIMIT 20;
+
+-- Walk a call's full ancestor chain up frames (block 26,622,000, tx 134, frame_seq 27)
+WITH RECURSIVE f_blk AS (
+  SELECT block_number, tx_index, frame_seq, parent_seq, depth,
+         call_kind, address, code_address, selector, stop
+  FROM frames
+  WHERE block_number = 26622000 AND tx_index = 134
+),
+chain AS (
+  SELECT f.*
+  FROM calls c
+  JOIN f_blk f ON f.frame_seq = c.parent_seq
+  WHERE c.block_number = 26622000 AND c.tx_index = 134 AND c.frame_seq = 27
+  UNION ALL
+  SELECT p.*
+  FROM chain
+  JOIN f_blk p ON p.frame_seq = chain.parent_seq
+)
+SELECT depth, frame_seq, parent_seq, call_kind, address, code_address, selector, stop
+FROM chain
+ORDER BY depth;
+
+-- Receipt logs emitted by non-reverted frames enclosing an ecrecover call
+WITH RECURSIVE f_blk AS (
+  SELECT tx_index, frame_seq, parent_seq, stop
+  FROM frames
+  WHERE block_number = 26622000
+),
+ok AS (
+  SELECT tx_index, frame_seq, stop IN ('Stop', 'Return', 'SelfDestruct') AS succeeded
+  FROM f_blk
+  WHERE parent_seq IS NULL
+  UNION ALL
+  SELECT f.tx_index, f.frame_seq, ok.succeeded AND f.stop IN ('Stop', 'Return', 'SelfDestruct')
+  FROM f_blk f
+  JOIN ok ON ok.tx_index = f.tx_index AND ok.frame_seq = f.parent_seq
+)
+SELECT l.tx_index, l.frame_seq, l.log_seq, l.topic0
+FROM logs l
+JOIN ok ON ok.tx_index = l.tx_index AND ok.frame_seq = l.frame_seq
+WHERE l.block_number = 26622000 AND ok.succeeded
+ORDER BY l.tx_index, l.log_seq;
+```
+
+See [`infra/dataset-card.md`](infra/dataset-card.md) for additional queries (signer lookup, EIP-8151 gas checks, and downloading and verifying Parquet files from `manifest.csv`).
+
+## How the tables relate
+
+During each transaction, the collector numbers every call and create frame `frame_seq = 0, 1, 2, ...` in depth-first entry order (`0` is the top-level transaction frame).
+
+- Each frame targeting `0x01` becomes a row in `calls`, keyed by `(block_number, tx_index, frame_seq)`.
+- Each ancestor frame with at least one `0x01` call anywhere beneath it becomes a row in `frames`, keyed by `(block_number, tx_index, frame_seq)`, disjoint from `calls`. Frames without an `ecrecover` call beneath them are omitted, so `frame_seq` has gaps.
+- Each event emitted directly by a frame in `frames` becomes a row in `logs`, keyed by `(block_number, tx_index, log_seq)`. `log_seq` counts every event emitted in the transaction (including omitted and reverted frames), so `log_seq` also has gaps.
+
+| Relationship | Join condition | Notes |
+|---|---|---|
+| `calls` -> calling frame in `frames` | `f.block_number = c.block_number AND f.tx_index = c.tx_index AND f.frame_seq = c.parent_seq` | `c.parent_seq IS NULL` for direct transactions to `0x01` (no row in `frames`; 10,442 rows in `full-pq` via `ducklake_file_column_stats`) |
+| `frames` -> parent frame in `frames` | `p.block_number = f.block_number AND p.tx_index = f.tx_index AND p.frame_seq = f.parent_seq` | Repeat until `parent_seq IS NULL` (`depth = 0`, `frame_seq = 0`) |
+| `logs` -> emitting frame in `frames` | `f.block_number = l.block_number AND f.tx_index = l.tx_index AND f.frame_seq = l.frame_seq` | Every row in `logs` has a matching row in `frames` |
+
+Both `calls` and `logs` include reverted transactions and reverted subcalls. A frame succeeded if and only if its `stop` is `'Stop'`, `'Return'`, or `'SelfDestruct'`; a call's effects persisted on-chain (and a log appears in the receipt) only when its enclosing frame and every ancestor up to `depth = 0` succeeded.
+
+## Schema
+
+All published Parquet files use fixed types: `BIGINT` (`INT64`) for integer columns and `VARCHAR` for everything else. Byte strings, addresses, hashes, selectors, and topics are `0x`-prefixed lowercase hex (`'0x'` when empty, never `NULL`). `value` is a base-10 decimal integer string in wei (`VARCHAR`). Absent values are SQL `NULL` (only the seven columns marked `yes` under `Nullable` contain `NULL` anywhere in `full-pq`, verified in `ducklake_table_column_stats`).
+
+Raw collector output goes to three zstd-compressed TSV files per range (`calls-*.tsv.zst`, `frames-*.tsv.zst`, `logs-*.tsv.zst`); `analysis/to_parquet.sh` (and `analysis/ddb.sh` for TSV runs) adds the four derived columns noted below (`calls.signer`, `frames.selector`, `frames.input_len`, `logs.topic0`).
+
+### `calls`
+
+One row per call to `0x01`, sorted by `(block_number, tx_index, frame_seq)`.
+
+| Column | Type | Nullable | Meaning |
+|---|---|---|---|
+| `block_number` | `BIGINT` | no | Mainnet block number (1 to 26,622,392) |
+| `tx_index` | `BIGINT` | no | 0-based transaction index within the block |
+| `frame_seq` | `BIGINT` | no | 0-based entry order among all call/create frames in the transaction |
+| `parent_seq` | `BIGINT` | yes | `frame_seq` of the calling frame in `frames`; `NULL` for a direct transaction to `0x01` |
+| `depth` | `BIGINT` | no | EVM call depth (`0` for a direct transaction to `0x01`) |
+| `tx_origin` | `VARCHAR` | no | Transaction sender (`ORIGIN`) |
+| `tx_to` | `VARCHAR` | no | Transaction target address (for a depth-0 `Create`, the newly deployed contract address) |
+| `caller` | `VARCHAR` | no | Address of the execution context that called `0x01` (under `DELEGATECALL`, the proxy; for a direct tx to `0x01`, `tx_origin`) |
+| `code_address` | `VARCHAR` | yes | Address whose bytecode called `0x01` (under `DELEGATECALL`, the implementation; for an EIP-7702 delegated account, its delegate); `NULL` when `parent_seq IS NULL` |
+| `call_kind` | `VARCHAR` | no | `Call`, `StaticCall`, `DelegateCall`, or `CallCode` |
+| `value` | `VARCHAR` | no | Wei value as a base-10 string; under `DELEGATECALL` this is inherited and nothing is transferred |
+| `input` | `VARCHAR` | no | Exact raw input bytes passed to `0x01`, unparsed and unpadded (`'0x'` when empty) |
+| `gas_forwarded` | `BIGINT` | no | Gas forwarded to the precompile frame |
+| `gas_used` | `BIGINT` | no | Gas consumed by the precompile (`3000` on `Return`; `0` on `OutOfFunds`; up to `gas_forwarded` on `PrecompileOOG`) |
+| `stop` | `VARCHAR` | no | `evm2` stop reason. Observed across `full-pq`: `Return`, `PrecompileOOG`, `OutOfFunds` |
+| `output` | `VARCHAR` | no | Exact raw output bytes: 32-byte left-padded address (66 hex chars) when a signer was recovered, `'0x'` otherwise |
+| `signer_warm` | `BIGINT` | yes | `1` if the recovered signer was already warm under EIP-2929, `0` if cold; `NULL` before Berlin (blocks `< 12244000`) and when `signer IS NULL` |
+| `signer` | `VARCHAR` | yes | Derived column: recovered 20-byte signer (`'0x' \|\| right(output, 40)`) when `length(output) = 66`; `NULL` otherwise |
+
+### `frames`
+
+One row per call or create frame with at least one `0x01` call anywhere beneath it, sorted by `(block_number, tx_index, frame_seq)`.
+
+| Column | Type | Nullable | Meaning |
+|---|---|---|---|
+| `block_number` | `BIGINT` | no | Mainnet block number |
+| `tx_index` | `BIGINT` | no | 0-based transaction index within the block |
+| `frame_seq` | `BIGINT` | no | 0-based entry order among all call/create frames in the transaction |
+| `parent_seq` | `BIGINT` | yes | `frame_seq` of the parent frame in `frames`; `NULL` for the top-level frame (`depth = 0`) |
+| `depth` | `BIGINT` | no | EVM call depth (`0` for the top-level frame) |
+| `caller` | `VARCHAR` | no | `msg.sender` as the frame's code sees it (under `DELEGATECALL`, inherited from the parent frame) |
+| `address` | `VARCHAR` | no | Account context the frame executed in (under `DELEGATECALL`, the proxy; for `Create`/`Create2`, the deployed address) |
+| `code_address` | `VARCHAR` | no | Address whose code ran (under `DELEGATECALL`, the implementation; for EIP-7702, the delegate; for `Create`/`Create2`, the deployed address) |
+| `code_hash` | `VARCHAR` | no | Keccak-256 hash of the bytecode executed (or initcode for `Create`/`Create2`); never `NULL` |
+| `call_kind` | `VARCHAR` | no | `Call`, `StaticCall`, `DelegateCall`, `CallCode`, `Create`, or `Create2` |
+| `value` | `VARCHAR` | no | Wei value as a base-10 string |
+| `gas_limit` | `BIGINT` | no | Gas limit given to the frame |
+| `gas_left` | `BIGINT` | no | Remaining gas when the frame exited |
+| `stop` | `VARCHAR` | no | `evm2` stop reason (`Stop`, `Return`, `SelfDestruct` on success; `Revert`, `OutOfGas`, `InvalidJump`, etc. on failure) |
+| `input` | `VARCHAR` | no | Exact calldata, or initcode for `Create`/`Create2` (`'0x'` when empty) |
+| `selector` | `VARCHAR` | no | Derived column: `substr(input, 1, 10)` (`'0x'` when empty; first 4 bytes of initcode for `Create`/`Create2`) |
+| `input_len` | `BIGINT` | no | Derived column: byte length of `input` (`(length(input) - 2) // 2`) |
+
+### `logs`
+
+One row per event emitted directly by a frame in `frames`, sorted by `(block_number, tx_index, log_seq)`.
+
+| Column | Type | Nullable | Meaning |
+|---|---|---|---|
+| `block_number` | `BIGINT` | no | Mainnet block number |
+| `tx_index` | `BIGINT` | no | 0-based transaction index within the block |
+| `frame_seq` | `BIGINT` | no | `frame_seq` of the emitting frame in `frames` |
+| `log_seq` | `BIGINT` | no | 0-based order among all logs emitted in the transaction (including omitted and reverted frames) |
+| `topics` | `VARCHAR` | yes | Comma-separated `0x`-prefixed 32-byte topics; `NULL` for `LOG0` |
+| `data` | `VARCHAR` | no | Exact raw event data bytes (`'0x'` when empty) |
+| `topic0` | `VARCHAR` | yes | Derived column: first topic (`nullif(split_part(topics, ',', 1), '')`); `NULL` for `LOG0` |
+
+## Limits and caveats
+
+- Static Ethereum mainnet snapshot covering blocks 1 through 26,622,392 (2026-12-13 UTC) only; no later blocks, reorgs, testnets, or rollups.
+- No block timestamps, transaction hashes, gas prices, or full receipts; transactions are keyed by `(block_number, tx_index)`.
+- No account-code or EIP-7702 delegation flag on recovered `signer`s; check historical account state separately to see which recovered signers had code.
+- Reverted calls and logs are included; check the ancestor frame chain's `stop` values to restrict to on-chain effects and receipt logs.
+- Sibling frames and sibling logs (including downstream calls below ERC-2771 forwarders or token transfers in sibling frames) are omitted, leaving gaps in `frame_seq` and `log_seq`.
+- Protocol system calls outside transactions are not inspected and do not increment `tx_index`.
+- `signer_warm` is `NULL` before Berlin (block 12,244,000) and whenever `ecrecover` returned `'0x'`.
+- `calls.input` is unparsed and unpadded, and `v1/` contains raw addresses and selectors without contract names or ABI labels.
 
 ## How the data is collected
 
-`collector/` builds a copy of the stock reth v2.12.1 CLI whose EVM carries an inspector, and runs its `reth re-execute` command over a reth archive snapshot. `re-execute` executes historical blocks again from the stored state and checks the results against the chain. The inspector only observes: it records each ecrecover call and the frames above it, and does not change execution.
-
-Output goes to three zstd-compressed TSV files per run, `calls-*.tsv.zst`, `frames-*.tsv.zst` and `logs-*.tsv.zst`, with a header row. Byte strings and addresses are 0x-prefixed lowercase hex.
-
-`calls` has one row per call to `0x01`:
-
-| Column | Meaning |
-|---|---|
-| block_number, tx_index | The transaction's position in the chain |
-| frame_seq | This call's position among the transaction's call frames, counting the top-level call as 0 |
-| parent_seq | frame_seq of the frame that made the call, a row in `frames`; empty for a transaction sent straight to `0x01` |
-| depth | Call depth, 0 for the top-level call |
-| tx_origin, tx_to | The transaction's sender and its `to` |
-| caller | The address whose context made the call; under DELEGATECALL, the proxy |
-| code_address | The address whose code made the call: under DELEGATECALL, the implementation, and for an EIP-7702 delegated account, its delegate. Empty without a calling frame |
-| call_kind | Call, StaticCall, DelegateCall or CallCode |
-| value | The call's value; for DELEGATECALL it is the inherited value, and nothing is transferred |
-| input | The exact input, unparsed |
-| gas_forwarded, gas_used | Gas given to the precompile and gas it used |
-| stop | How the call ended, such as Return or OutOfGas. Calls that failed before reaching the precompile, such as CALL with too little balance, also get a row |
-| output | The exact output; a recovered signer is its last 20 bytes |
-| signer_warm | 1 if the recovered signer was already warm (EIP-2929), 0 if not; empty when nothing was recovered and before Berlin |
-
-`frames` has one row for each call frame with an ecrecover call anywhere beneath it, and no rows for other frames. Its columns are block_number, tx_index, frame_seq, parent_seq (empty for the top-level frame), depth, caller (`msg.sender` as the frame's code sees it), address (the context the frame ran in), code_address (where its code came from, resolved as in `calls`), code_hash (the hash of the code the frame ran), call_kind, value, gas_limit, gas_left, stop, and input (the exact calldata, or initcode for a create).
-
-`logs` has one row for each event emitted by a frame in `frames`, by that frame's own code: block_number, tx_index, frame_seq (the frame that emitted it), log_seq (its order among all events emitted in the transaction, by any frame, counting reverted ones), topics (comma-separated, empty for LOG0) and data. Events of subcalls belong to the subcall's frame, and under DELEGATECALL to the implementation's frame. Events of frames that reverted are included; an event is in the receipt only if neither its frame nor any ancestor reverted.
-
-A call row's parent frame is `frames.(block_number, tx_index, frame_seq) = calls.(block_number, tx_index, parent_seq)`.
+`collector/` builds a copy of stock `reth` `v2.12.1` whose EVM carries a read-only `evm2` `Inspector` (`collector/src/inspector.rs`), and runs `reth re-execute` over a `reth` archive snapshot. `re-execute` replays historical blocks from stored state and checks the results against the chain. The inspector enables only call, create, and log hooks (`InspectorConfig::without_steps()`) and checks `signer_warm` via `prewarm_set()` and `account_with_skip(..., true)`, so it never loads cold accounts or changes execution.
 
 ## Reproducing a run
 
@@ -81,7 +280,7 @@ We used an AWS i4i.4xlarge (16 vCPU, 128 GB RAM, 3.4 TB instance-store NVMe) wit
 
 ## Exploring the data
 
-`analysis/to_parquet.sh` copies a run's finished ranges to Parquet, newest first, adding `frames.selector`, `frames.input_len` and `logs.topic0` so queries can skip the calldata and topic strings. Rerun it as ranges finish; it converts only new ones. `analysis/ddb.sh` opens either form, and gives TSV runs the same derived columns. Queries are about 20 times faster on Parquet.
+`analysis/to_parquet.sh` copies a run's finished ranges to Parquet, newest first, adding `calls.signer`, `frames.selector`, `frames.input_len` and `logs.topic0` so queries can skip the calldata and topic strings. Rerun it as ranges finish; it converts only new ones. `analysis/ddb.sh` opens either form, and gives TSV runs the same derived columns. Queries are about 20 times faster on Parquet.
 
 `analysis/verifiers.sql` puts each call of a run in a group, set by the first rule in `analysis/groups.csv` that matches (by verifier address, by the calling frame's selector, or by a prefix of the verifier's Etherscan name tag), or else the group named by its verifier, the code address of the frame that called `0x01`. It writes `groups.json`, with each group's verifiers and each verifier's selectors, and `totals.json`; the steps below use `groups.json` for its list of verifiers and their selectors. `analysis/sourcify_names.sql` names each verifier from Sourcify's export (`infra/fetch_sourcify.sh`) and each selector of its calling frames from its verified ABI, writing `names.json` and `signatures.json`. `analysis/method_ids.py` then recompiles the verified Solidity verifiers that have a selector their ABI doesn't name, with their exact solc version and settings, and adds those names: the ABI misses or misnames external library functions. `analysis/eth_labels.py` writes the mainnet [eth-labels](https://github.com/dawsbot/eth-labels) name tags (an MIT-licensed copy of Etherscan's, at a pinned commit) to a CSV, which `verifiers.sql` reads for its name-tag rules. The report page (below) reads the CSV, `names.json` and `signatures.json`.
 
@@ -152,4 +351,8 @@ SUMMARY=$D/full-summary SOURCIFY_MIN=$D/sourcify-min NAMES=$D/verifiers-full ETH
 GROUP_RULES=analysis/groups.csv DB=/tmp/report.duckdb MEMORY_LIMIT=8GB python3 analysis/web/serve.py 8000
 ```
 
-Everything here can be rebuilt from the published Parquet tables and Sourcify's export with the scripts named in the table, in about an hour on the i4i.4xlarge, mostly downloads; the names would then come from a newer Sourcify snapshot. Upload a new snapshot under a new date rather than replacing one, and record it in RUNS.md.
+Everything here can be rebuilt from the published Parquet tables and Sourcify's export with the scripts named in the table, in about an hour on the i4i.4xlarge, mostly downloads; the names would then come from a newer Sourcify snapshot. Upload a new snapshot under a new date rather than replacing one, and record it in [RUNS.md](RUNS.md).
+
+## License
+
+The published dataset is released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
