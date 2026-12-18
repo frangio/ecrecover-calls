@@ -2,7 +2,7 @@
 # Writes the summary table of each range of a Parquet run (analysis/to_parquet.sh), newest first: the
 # distinct (block_number, verifier, verifier_selector, app, app_selector) of the calls to 0x01 in
 # that range.
-# analysis/explore.py reads it.
+# analysis/web/serve.py reads it.
 #   verifier           the code address of the frame that called 0x01 (calls.code_address),
 #                      '(none)' for a transaction sent straight to 0x01
 #   verifier_selector  that frame's selector (frames.selector)
@@ -22,10 +22,8 @@
 # to a temporary directory and renamed into place. A range whose DONE names another script or other
 # rules is rebuilt, so rerun it after editing the rules or as more ranges are converted.
 # Usage: summary.sh <parquet-root> <pass-through.csv> <out-root>
-#   Needs DuckDB at $DUCKDB (default /data/bin/duckdb).
 set -euo pipefail
 IN=$1 RULES=$2 OUT=$3
-DUCKDB=${DUCKDB:-/data/bin/duckdb}
 SHA=$(sha256sum "$0" | cut -d' ' -f1) RSHA=$(sha256sum "$RULES" | cut -d' ' -f1)
 mkdir -p "$OUT"
 for r in $(cd "$IN" && ls -d [0-9]*-[0-9]*/ | tr -d / | sort -t- -k1,1nr); do
@@ -34,7 +32,7 @@ for r in $(cd "$IN" && ls -d [0-9]*-[0-9]*/ | tr -d / | sort -t- -k1,1nr); do
   grep -qx "summary_sha256=$SHA" "$dst/DONE" 2>/dev/null && grep -qx "pass_through_sha256=$RSHA" "$dst/DONE" && continue
   t0=$(date +%s)
   rm -rf "$tmp"; mkdir -p "$tmp"
-  "$DUCKDB" -bail -c "
+  duckdb -bail -c "
 CREATE TEMP TABLE pt AS
 SELECT match, lower(value) AS value
 FROM read_csv('$RULES', header = true, all_varchar = true, delim = ',', quote = '\"', escape = '\"');

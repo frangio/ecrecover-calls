@@ -1,6 +1,6 @@
 -- Extracts from Sourcify's export (infra/fetch_sourcify.sh) the two tables analysis/web/serve.py
 -- needs, about 400 MB instead of the export's 140 GB. Run in the output directory with:
---   SOURCIFY=/data/sourcify duckdb < analysis/sourcify_min.sql
+--   SOURCIFY=<infra/fetch_sourcify.sh dir> duckdb < analysis/sourcify_min.sql
 --   names.parquet       every mainnet address Sourcify has verified, with its contract name: the full
 --                       match (runtime bytecode and metadata) over a partial one, then the latest
 --                       verification, as analysis/sourcify_names.sql does. Addresses are 0x-prefixed

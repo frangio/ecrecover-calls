@@ -18,13 +18,12 @@
 #   frames.input_len  the length of input in bytes
 #   logs.topic0       the first topic, NULL for LOG0
 # analysis/ddb.sh adds the same columns to TSV runs; keep the two in sync.
-# Usage: to_parquet.sh <in-root> <out-root>   Needs DuckDB at $DUCKDB (default /data/bin/duckdb).
+# Usage: to_parquet.sh <in-root> <out-root>
 # DuckDB uses $THREADS threads (default 4, to leave most cores to a running collector).
 # Set $MEMORY_LIMIT, such as 16GB, when running several at once: each sort otherwise assumes it
 # has most of the machine, and DuckDB spills to its working directory beyond the limit.
 set -euo pipefail
 IN=$1 OUT=$2
-DUCKDB=${DUCKDB:-/data/bin/duckdb}
 SHA=$(sha256sum "$0" | cut -d' ' -f1)
 mkdir -p "$OUT"
 for r in $(cd "$IN" && ls -d [0-9]*-[0-9]*/ | tr -d / | sort -t- -k1,1nr); do
@@ -48,7 +47,7 @@ COPY (SELECT *, nullif(split_part(topics, ',', 1), '')::VARCHAR AS topic0
       ORDER BY block_number, tx_index, log_seq)
   TO '$tmp/logs.parquet' (FORMAT parquet, COMPRESSION zstd);"
   fi
-  "$DUCKDB" -bail -c "$sql" > /dev/null
+  duckdb -bail -c "$sql" > /dev/null
   { cat "$src/DONE"; echo "parquet_converter_sha256=$SHA"; } > "$tmp/DONE"
   rm -rf "$dst"; mv "$tmp" "$dst"
   echo "$(date -u +%FT%TZ) range $r converted in $(( $(date +%s) - t0 ))s"

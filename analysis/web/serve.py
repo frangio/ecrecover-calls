@@ -1,8 +1,8 @@
 """Serves analysis/web over the summary table, regrouping when the group rules change.
 
-Run on the analysis machine, where the data is:
-  SUMMARY=/data/out/full-summary SOURCIFY_MIN=/data/out/analysis/sourcify-min NAMES=/data/out/analysis/verifiers-full \
-  ETH_LABELS=/data/out/analysis/eth_labels.csv GROUP_RULES=analysis/groups.csv \
+With the derived data from infra/fetch_analysis.sh in $D:
+  SUMMARY=$D/full-summary SOURCIFY_MIN=$D/sourcify-min NAMES=$D/verifiers-full \
+  ETH_LABELS=$D/eth_labels.csv GROUP_RULES=analysis/groups.csv \
   python3 analysis/web/serve.py [port]
 SUMMARY is the output of analysis/summary.sh, SOURCIFY_MIN the directory analysis/sourcify_min.sql writes,
 NAMES the directory with names.json and signatures.json from analysis/sourcify_names.sql and

@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Prepares a fresh Ubuntu machine (we used an AWS i4i.4xlarge with Ubuntu 26.04) to run the
+# Prepares a fresh Ubuntu machine (such as an AWS i4i.4xlarge with Ubuntu 26.04) to run the
 # collector: mounts the data disk at /data, installs the build toolchain, the reth v2.12.1
 # release binary, and DuckDB, then starts the archive snapshot download as the systemd unit
 # `reth-download`, logging to /data/download.log. The download is about 1.5 TB and takes ~50 min
-# on that instance; the unpacked snapshot is ~2.5 TB.
+# on an i4i.4xlarge; the unpacked snapshot is ~2.5 TB. DuckDB goes in /usr/local/bin, on PATH.
 #
 # Usage: sudo infra/provision.sh <data-disk-device>, such as /dev/nvme1n1. FORMATS THAT DEVICE.
 # Set SNAPSHOT_MANIFEST= (empty) to download the latest snapshot instead of the pinned one.
@@ -33,8 +33,8 @@ sudo -u "$USER_NAME" bash -c 'command -v cargo || [ -x ~/.cargo/bin/cargo ] || c
 
 cd /tmp
 curl -sSfL "https://github.com/paradigmxyz/reth/releases/download/$RETH_VERSION/reth-$RETH_VERSION-x86_64-unknown-linux-gnu.tar.gz" | tar xz -C /data/bin reth
-curl -sSfL "https://github.com/duckdb/duckdb/releases/download/$DUCKDB_VERSION/duckdb-cli-linux-amd64.tar.gz" | tar xz -C /data/bin duckdb
-chown "$USER_NAME:$USER_NAME" /data/bin/reth /data/bin/duckdb
+curl -sSfL "https://github.com/duckdb/duckdb/releases/download/$DUCKDB_VERSION/duckdb-cli-linux-amd64.tar.gz" | tar xz -C /usr/local/bin duckdb
+chown "$USER_NAME:$USER_NAME" /data/bin/reth
 
 systemd-run --unit=reth-download --uid="$USER_NAME" --gid="$USER_NAME" --working-directory=/data \
   -p StandardOutput=append:/data/download.log -p StandardError=append:/data/download.log \

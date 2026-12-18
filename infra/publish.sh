@@ -15,23 +15,19 @@
 #   README.md           infra/dataset-card.md, with {{BASE}} replaced by <public-url>
 # R2 has no anonymous listing, so the manifest and the catalog are how readers find the files.
 #
-# For R2, set R2_ACCOUNT_ID, R2_ACCESS_KEY_ID and R2_SECRET_ACCESS_KEY and use the remote `r2:`:
+# For R2, configure the rclone remote `r2:` (type s3, provider Cloudflare, endpoint
+# https://<account-id>.r2.cloudflarestorage.com, no_check_bucket true), such as with RCLONE_CONFIG_R2_*
+# variables:
 #   infra/publish.sh r2:<bucket>/v1 https://<public-domain>/v1 \
-#     calls=/data/out/full-pq frames=/data/out/full-pq logs=/data/out/full-pq
-# Needs rclone, and DuckDB at $DUCKDB (default /data/bin/duckdb). Staging goes in $STAGE (default
-# /data/publish-stage), which keeps each file's sha256 so reruns only hash changed files.
+#     calls=<parquet-run> frames=<parquet-run> logs=<parquet-run>
+# Staging goes in $STAGE (default ~/.cache/ecrecover-publish-stage), which keeps each file's sha256
+# so reruns only hash changed files.
 set -euo pipefail
 DEST=$1 BASE=${2%/}; shift 2
-DUCKDB=${DUCKDB:-/data/bin/duckdb}
-STAGE=${STAGE:-/data/publish-stage}
+STAGE=${STAGE:-$HOME/.cache/ecrecover-publish-stage}
 CARD=$(cd "$(dirname "$0")" && pwd)/dataset-card.md
-if [ -n "${R2_ACCOUNT_ID:-}" ]; then
-  export RCLONE_CONFIG_R2_TYPE=s3 RCLONE_CONFIG_R2_PROVIDER=Cloudflare RCLONE_CONFIG_R2_NO_CHECK_BUCKET=true \
-    RCLONE_CONFIG_R2_ENDPOINT="https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com" \
-    RCLONE_CONFIG_R2_ACCESS_KEY_ID="$R2_ACCESS_KEY_ID" RCLONE_CONFIG_R2_SECRET_ACCESS_KEY="$R2_SECRET_ACCESS_KEY"
-fi
 die() { echo "$*" >&2; exit 1; }
-ddb() { "$DUCKDB" -no-agent -bail "$@"; }
+ddb() { duckdb -no-agent -bail "$@"; }
 
 # Stage the files under their published paths as symlinks, and list them with their hashes.
 rm -rf "$STAGE/files" "$STAGE/meta"; mkdir -p "$STAGE/files" "$STAGE/meta" "$STAGE/sums"

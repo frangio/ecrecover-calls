@@ -2,9 +2,9 @@
 # Opens DuckDB with `calls`, `frames` and `logs` views over the finished ranges (those with a DONE file)
 # of a TSV run or of its Parquet copy from analysis/to_parquet.sh.
 # Refuses ranges whose DONE files name different collector commits, or none.
-# Usage: ddb.sh [out-root]   (default /data/out/recent). Needs DuckDB at /data/bin/duckdb.
+# Usage: ddb.sh <out-root>
 set -euo pipefail
-ROOT=${1:-/data/out/recent}
+ROOT=${1:?usage: ddb.sh <out-root>}
 commits=$(for d in "$ROOT"/*/DONE; do [ -f "$d" ] || continue
   grep -oP '^collector_commit=\K\S+' "$d" || echo "none($d)"; done | sort -u)
 if [ "$(wc -l <<< "$commits")" -ne 1 ] || [[ -z $commits || $commits == none* ]]; then
@@ -36,4 +36,4 @@ SQL
   fi
 fi
 echo "Finished ranges: $(ls "$ROOT"/*/DONE 2>/dev/null | wc -l), collector commit $commits"
-exec /data/bin/duckdb -init "$INIT"
+exec duckdb -init "$INIT"

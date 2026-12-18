@@ -236,7 +236,7 @@ One row per event emitted directly by a frame in `frames`, sorted by `(block_num
 
 ## Reproducing a run
 
-We used an AWS i4i.4xlarge (16 vCPU, 128 GB RAM, 3.4 TB instance-store NVMe) with Ubuntu 26.04. The snapshot needs ~2.5 TB. Instance-store disks are wiped when the instance stops, so don't stop it until the data is copied off.
+The runs in [RUNS.md](RUNS.md) used an AWS i4i.4xlarge (16 vCPU, 128 GB RAM, 3.4 TB instance-store NVMe) with Ubuntu 26.04, and the timings below are for that machine type. The snapshot needs ~2.5 TB. Instance-store disks are wiped when the instance stops, so don't stop it until the data is copied off.
 
 1. Copy this repository to the machine and provision it. This formats the data disk, installs the toolchain, reth and DuckDB, and starts the snapshot download (~1.5 TB, ~50 minutes):
 
@@ -284,14 +284,15 @@ We used an AWS i4i.4xlarge (16 vCPU, 128 GB RAM, 3.4 TB instance-store NVMe) wit
 
 `analysis/verifiers.sql` puts each call of a run in a group, set by the first rule in `analysis/groups.csv` that matches (by verifier address, by the calling frame's selector, or by a prefix of the verifier's Etherscan name tag), or else the group named by its verifier, the code address of the frame that called `0x01`. It writes `groups.json`, with each group's verifiers and each verifier's selectors, and `totals.json`; the steps below use `groups.json` for its list of verifiers and their selectors. `analysis/sourcify_names.sql` names each verifier from Sourcify's export (`infra/fetch_sourcify.sh`) and each selector of its calling frames from its verified ABI, writing `names.json` and `signatures.json`. `analysis/method_ids.py` then recompiles the verified Solidity verifiers that have a selector their ABI doesn't name, with their exact solc version and settings, and adds those names: the ABI misses or misnames external library functions. `analysis/eth_labels.py` writes the mainnet [eth-labels](https://github.com/dawsbot/eth-labels) name tags (an MIT-licensed copy of Etherscan's, at a pinned commit) to a CSV, which `verifiers.sql` reads for its name-tag rules. The report page (below) reads the CSV, `names.json` and `signatures.json`.
 
+These scripts read a run directory as `collector/run_ranges.sh` or `analysis/to_parquet.sh` writes it, with a `DONE` file in each range. To run them on published data, download a range's three files from `manifest.csv` into `<root>/<first>-<last>/{calls,frames,logs}.parquet` and write `collector_commit=51b69f8` to its `DONE`. In the commands below, `$RUN` is a run directory, `$A` a directory for the outputs, and `$SOURCIFY` the directory `infra/fetch_sourcify.sh` wrote:
+
 ```sh
-# on the collection machine
-mkdir -p /data/out/analysis/verifiers-recent
-python3 -I analysis/eth_labels.py /data/out/analysis/eth_labels.csv
-VERIFIERS_OUT=/data/out/analysis/verifiers-recent GROUP_RULES=analysis/groups.csv ETH_LABELS=/data/out/analysis/eth_labels.csv \
-  analysis/ddb.sh /data/out/recent < analysis/verifiers.sql
-VERIFIERS_OUT=/data/out/analysis/verifiers-recent SOURCIFY=/data/sourcify duckdb < analysis/sourcify_names.sql
-python3 -I analysis/method_ids.py /data/out/analysis/verifiers-recent
+mkdir -p $A/verifiers
+python3 -I analysis/eth_labels.py $A/eth_labels.csv
+VERIFIERS_OUT=$A/verifiers GROUP_RULES=analysis/groups.csv ETH_LABELS=$A/eth_labels.csv \
+  analysis/ddb.sh $RUN < analysis/verifiers.sql
+VERIFIERS_OUT=$A/verifiers SOURCIFY=$SOURCIFY duckdb < analysis/sourcify_names.sql
+python3 -I analysis/method_ids.py $A/verifiers
 ```
 
 ### Pass-through frames
@@ -316,20 +317,20 @@ The test looks at the signed message, not at what the frame does afterwards: a p
 - ERC-2771 forwarders: the contract that relies on the check is the forwarded call's target, below the forwarder, so walking up would land on the relayer.
 - Wormhole, Hyperlane, Axelar, Pyth, Taiko SGX, Seaport's SignedZone and other committee or oracle verifiers: the signers are their own keys.
 
-Build the summary table from a Parquet run, then serve the report page. `summary.sh` rebuilds only ranges whose `DONE` file names another version of the script or of the rules, so rerun it after editing `pass_through.csv` or as ranges are converted (a full rebuild takes about 4 minutes on the i4i.4xlarge):
+Build the summary table from a Parquet run, then serve the report page. `summary.sh` rebuilds only ranges whose `DONE` file names another version of the script or of the rules, so rerun it after editing `pass_through.csv` or as ranges are converted (a full rebuild takes about 4 minutes on an i4i.4xlarge):
 
 ```sh
-analysis/summary.sh /data/out/<name>-pq analysis/pass_through.csv /data/out/<name>-summary
+analysis/summary.sh $RUN-pq analysis/pass_through.csv $A/summary
 ```
 
 ### The report page
 
-`analysis/web/serve.py` serves `analysis/web/` over the summary table: a ranked, sortable table of groups, with the number of blocks in which they call `0x01` and that number's share of all blocks in the range, and the same count over the last year, estimated as the last 2,628,000 blocks of the data (365 days at 12 seconds a block). A group opens into its verifiers or consumers, with their contract names and Etherscan labels, and each of those into its selectors, with their signatures. A switch chooses between groups of verifiers and groups of consumers; both use the rules in `analysis/groups.csv`, applied to the verifier or to the consumer. The server loads the table into memory at start (about 30 seconds on the i4i.4xlarge; on a small machine, set `DB` and `MEMORY_LIMIT` to keep it on disk, which takes about 4 minutes) and regroups within seconds when `groups.csv` changes, and the page refreshes itself when the rules or its own files change. It reads contract names and signatures from two small tables `analysis/sourcify_min.sql` extracts from Sourcify's export, so it doesn't need the export itself. Its docstring lists the inputs:
+`analysis/web/serve.py` serves `analysis/web/` over the summary table: a ranked, sortable table of groups, with the number of blocks in which they call `0x01` and that number's share of all blocks in the range, and the same count over the last year, estimated as the last 2,628,000 blocks of the data (365 days at 12 seconds a block). A group opens into its verifiers or consumers, with their contract names and Etherscan labels, and each of those into its selectors, with their signatures. A switch chooses between groups of verifiers and groups of consumers; both use the rules in `analysis/groups.csv`, applied to the verifier or to the consumer. The server loads the table into memory at start (about 30 seconds on an i4i.4xlarge; on a small machine, set `DB` and `MEMORY_LIMIT` to keep it on disk, which takes about 4 minutes) and regroups within seconds when `groups.csv` changes, and the page refreshes itself when the rules or its own files change. It reads contract names and signatures from two small tables `analysis/sourcify_min.sql` extracts from Sourcify's export, so it doesn't need the export itself. Its docstring lists the inputs:
 
 ```sh
-(mkdir -p /data/out/analysis/sourcify-min && cd /data/out/analysis/sourcify-min && SOURCIFY=/data/sourcify duckdb < $OLDPWD/analysis/sourcify_min.sql)
-SUMMARY=/data/out/<name>-summary SOURCIFY_MIN=/data/out/analysis/sourcify-min NAMES=/data/out/analysis/verifiers-full \
-ETH_LABELS=/data/out/analysis/eth_labels.csv GROUP_RULES=analysis/groups.csv \
+(mkdir -p $A/sourcify-min && cd $A/sourcify-min && SOURCIFY=$SOURCIFY duckdb < $OLDPWD/analysis/sourcify_min.sql)
+SUMMARY=$A/summary SOURCIFY_MIN=$A/sourcify-min NAMES=$A/verifiers \
+ETH_LABELS=$A/eth_labels.csv GROUP_RULES=analysis/groups.csv \
 python3 analysis/web/serve.py 8000
 ```
 
@@ -351,7 +352,7 @@ SUMMARY=$D/full-summary SOURCIFY_MIN=$D/sourcify-min NAMES=$D/verifiers-full ETH
 GROUP_RULES=analysis/groups.csv DB=/tmp/report.duckdb MEMORY_LIMIT=8GB python3 analysis/web/serve.py 8000
 ```
 
-Everything here can be rebuilt from the published Parquet tables and Sourcify's export with the scripts named in the table, in about an hour on the i4i.4xlarge, mostly downloads; the names would then come from a newer Sourcify snapshot. Upload a new snapshot under a new date rather than replacing one, and record it in [RUNS.md](RUNS.md).
+Everything here can be rebuilt from a Parquet run and Sourcify's export with the scripts named in the table, in about an hour on an i4i.4xlarge, mostly downloads; the names would then come from a newer Sourcify snapshot. The published `v1/` files are the files of `full-pq`; "Exploring the data" says how to lay them out for the scripts. Upload a new snapshot under a new date rather than replacing one, and record it in [RUNS.md](RUNS.md).
 
 ## License
 

@@ -6,7 +6,7 @@
 -- signature; all of them are kept.
 -- Reads $VERIFIERS_OUT/groups.json and $SOURCIFY/v2, writes $VERIFIERS_OUT/names.json,
 -- $VERIFIERS_OUT/signatures.json and $VERIFIERS_OUT/recompile.jsonl (see the end of this file).
--- Run with: VERIFIERS_OUT=... SOURCIFY=/data/sourcify duckdb < analysis/sourcify_names.sql
+-- Run with: VERIFIERS_OUT=... SOURCIFY=<infra/fetch_sourcify.sh dir> duckdb < analysis/sourcify_names.sql
 -- Leave most cores to a running collection.
 .bail on
 SET threads = 4;
