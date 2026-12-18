@@ -460,3 +460,6 @@ MEV & market makers,verifier,0x0bb7a4fdea32910038dec59c20ccae3a6e66b09f,"unverif
 MEV & market makers,verifier,0x64f2095cc11e4726078f4a64d4279c7e7fb7e6ec,"unverified MEV/arb bot, execute(address), Uniswap V3 callbacks, holds many tokens"
 MEV & market makers,verifier,0xfbeedcfe378866dab6abbafd8b2986f5c1768737,private market-maker ERC-1271 contract (firm unknown)
 MEV & market makers,verifier,0x5cf33bab94f5daeabf04a7636856c951ed78ac07,private market-maker ERC-1271 contract (firm unknown)
+Circle Gateway,verifier,0xc2ff68068362aea1ca22a3896d05b2b812ce51b1,GatewayMinter implementation behind proxy 0x2222222d7164433c4c09b0b0d809a9b52c04c205 (EIP-1967 slot)
+Circle Gateway,verifier,0xf7a6d9d7df917c072ac8987a820c58aa27a0e798,GatewayWallet implementation behind proxy 0x77777777dcc4d5a8b6e418fd04d8997ef11000ee (EIP-1967 slot)
+Circle Gateway,verifier,0x09e3740c97c7413693b7e07c32d42c53cd050d27,"GatewayWallet, likely the implementation before 0xf7a6d9d7 (calls stop at block 25,597,449, the new one starts at 25,597,552)"
